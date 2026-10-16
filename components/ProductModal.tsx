@@ -51,7 +51,7 @@ export default function ProductModal({
   return (
     <AnimatePresence>
       {product && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-10">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 md:p-10">
           {/* Blur Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -64,6 +64,9 @@ export default function ProductModal({
           {/* Modal Container Card */}
           <motion.div
             layoutId={`card-${product.id}`}
+            role="dialog"
+            aria-modal="true"
+            data-slot="dialog-content"
             className="relative z-10 w-full max-w-5xl md:overflow-hidden rounded-xl md:rounded-2xl bg-white shadow-2xl border border-neutral-200/80 h-fit md:h-[80vh] max-h-[750px] flex flex-col md:flex-row transition-colors duration-300">
             {/* Close Button */}
             <Button

@@ -13,7 +13,7 @@ export default function FloatingContact() {
   const demoWhatsAppNumber = process.env.CONTACT_WHATSAPP || "917889028597";
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3 font-sans select-none">
+    <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-3 font-sans select-none">
       {/* Expandable Menu Panel */}
       <AnimatePresence>
         {isOpen && (

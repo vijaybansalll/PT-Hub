@@ -18,6 +18,7 @@ export const metadata: Metadata = {
 };
 
 import { cn } from "@/app/utils/cn";
+import NavigationMenuMobile from "@/components/navigation-menu-08";
 
 export default function RootLayout({
   children,
@@ -29,7 +30,10 @@ export default function RootLayout({
       lang="en"
       className={cn(inter.variable, geistMono.variable, "h-full antialiased")}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col pb-16 md:pb-0">
+        {children}
+        <NavigationMenuMobile />
+      </body>
     </html>
   );
 }

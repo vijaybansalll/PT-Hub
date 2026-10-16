@@ -28,6 +28,8 @@ import Logo from "@/components/Logo";
 import StatCard from "@/components/StatCard";
 import FormInput from "@/components/FormInput";
 import VideoUploadInput from "@/components/input-12";
+import RadioGroup07 from "@/components/radio-group-07";
+import CRating4 from "@/components/c-rating-4";
 import {
   Table,
   TableHeader,
@@ -429,18 +431,6 @@ export default function DashboardPage() {
       icon: <LuIndianRupee className="w-3.5 h-3.5" />,
     },
     {
-      id: "rating",
-      label: "Initial Rating (1-5)",
-      type: "number",
-      step: "0.1",
-      min: "1",
-      max: "5",
-      placeholder: "4.5",
-      value: formRating,
-      onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-        setFormRating(e.target.value),
-    },
-    {
       id: "reviewsCount",
       label: "Initial Reviews",
       type: "number",
@@ -706,19 +696,22 @@ export default function DashboardPage() {
                               />
                               <div className="absolute inset-0 bg-black/10 flex items-center justify-center">
                                 <div className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-white/95 shadow-sm">
-                                  <svg className="w-1.5 h-1.5 text-neutral-800 fill-neutral-800 translate-x-[0.25px]" viewBox="0 0 24 24">
-                                    <path d="M8 5v14l11-7z"/>
+                                  <svg
+                                    className="w-1.5 h-1.5 text-neutral-800 fill-neutral-800 translate-x-[0.25px]"
+                                    viewBox="0 0 24 24">
+                                    <path d="M8 5v14l11-7z" />
                                   </svg>
                                 </div>
                               </div>
                             </div>
-                            
+
                             <div className="min-w-0">
                               <div className="font-semibold text-neutral-900 leading-normal truncate">
                                 {product.name}
                               </div>
                               <div className="text-[11px] text-neutral-400 mt-0.5 max-w-md truncate">
-                                {product.description || "No description provided."}
+                                {product.description ||
+                                  "No description provided."}
                               </div>
                             </div>
                           </div>
@@ -729,7 +722,10 @@ export default function DashboardPage() {
                           </span>
                         </TableCell>
                         <TableCell className="px-5 py-3 align-middle text-right font-bold text-neutral-900">
-                          ₹{product.price.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                          ₹
+                          {product.price.toLocaleString("en-IN", {
+                            minimumFractionDigits: 2,
+                          })}
                         </TableCell>
                         <TableCell className="px-5 py-3 align-middle hidden lg:table-cell">
                           <div className="flex items-center gap-1">
@@ -806,13 +802,15 @@ export default function DashboardPage() {
                         {/* Tiny play indicator */}
                         <div className="absolute inset-0 bg-black/10 flex items-center justify-center">
                           <div className="flex h-5 w-5 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-xs">
-                            <svg className="w-1.5 h-1.5 text-neutral-800 fill-neutral-800 translate-x-[0.5px]" viewBox="0 0 24 24">
-                              <path d="M8 5v14l11-7z"/>
+                            <svg
+                              className="w-1.5 h-1.5 text-neutral-800 fill-neutral-800 translate-x-[0.5px]"
+                              viewBox="0 0 24 24">
+                              <path d="M8 5v14l11-7z" />
                             </svg>
                           </div>
                         </div>
                       </div>
-                      
+
                       {/* Right side: Details */}
                       <div className="flex-grow min-w-0 flex flex-col justify-between py-0.5">
                         <div>
@@ -844,7 +842,9 @@ export default function DashboardPage() {
                         {/* Rating row */}
                         <div className="flex items-center gap-1 text-[10px] text-neutral-500 mt-1">
                           <LuStar className="w-2.5 h-2.5 fill-amber-400 text-amber-500" />
-                          <span className="font-semibold text-neutral-700">{product.rating.toFixed(1)}</span>
+                          <span className="font-semibold text-neutral-700">
+                            {product.rating.toFixed(1)}
+                          </span>
                           <span>•</span>
                           <span>{product.reviewsCount} reviews</span>
                         </div>
@@ -897,24 +897,50 @@ export default function DashboardPage() {
                 <label className="text-xs font-semibold tracking-tight text-neutral-500">
                   Category *
                 </label>
-                <Select
+                <RadioGroup07
                   value={formCategory}
-                  onValueChange={(val) => setFormCategory(val as any)}>
-                  <SelectTrigger className="w-full bg-white text-neutral-700 border-neutral-200 text-xs font-semibold flex items-center justify-between cursor-pointer focus:outline-none focus:ring-1 focus:ring-neutral-950">
-                    <SelectValue placeholder="Select a category" />
-                  </SelectTrigger>
-                  <SelectContent className="w-fit bg-white border border-neutral-200 text-neutral-700 text-xs font-semibold rounded-lg shadow-md">
-                    <SelectItem value="Utilities">Utilities</SelectItem>
-                    <SelectItem value="Jewellery">Jewellery</SelectItem>
-                    <SelectItem value="Dresses">Dresses</SelectItem>
-                  </SelectContent>
-                </Select>
+                  onValueChange={(val) =>
+                    setFormCategory(val as "Utilities" | "Jewellery" | "Dresses")
+                  }
+                  options={[
+                    { value: "Utilities", label: "Utilities" },
+                    { value: "Jewellery", label: "Jewellery" },
+                    { value: "Dresses", label: "Dresses" },
+                  ]}
+                />
               </div>
 
-              {/* Standard Form Inputs */}
-              {formFields.filter(f => f.id !== "video").map((field) => (
-                <FormInput key={field.id} {...field} />
-              ))}
+              {/* Standard Form Inputs: Name & Price */}
+              {formFields
+                .filter((f) => f.id === "name" || f.id === "price")
+                .map((field) => (
+                  <FormInput key={field.id} {...field} />
+                ))}
+
+              {/* Initial Rating (1-5) - c-rating-4 Component */}
+              <div className="space-y-1.5 flex flex-col">
+                <label className="text-xs font-semibold tracking-tight text-neutral-500">
+                  Initial Rating (1-5) *
+                </label>
+                <div className="flex items-center justify-between h-10 px-3 rounded-lg border border-neutral-200 bg-white">
+                  <CRating4
+                    value={parseFloat(formRating) || 0}
+                    onChange={(newRating) =>
+                      setFormRating(newRating.toString())
+                    }
+                  />
+                  <span className="text-[11px] text-neutral-400 font-medium select-none">
+                    Click to rate (1–5)
+                  </span>
+                </div>
+              </div>
+
+              {/* Initial Reviews */}
+              {formFields
+                .filter((f) => f.id === "reviewsCount")
+                .map((field) => (
+                  <FormInput key={field.id} {...field} />
+                ))}
 
               {/* Secure Cloudinary Video Upload (input-12 component) */}
               <VideoUploadInput
