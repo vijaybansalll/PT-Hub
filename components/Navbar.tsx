@@ -82,6 +82,7 @@ export default function Navbar({
                     value={category}
                     className={cn(
                       "px-4 py-1.5 text-sm font-medium rounded-full cursor-pointer transition-all",
+                      "data-active:bg-gradient-to-r data-active:from-blue-600 data-active:to-indigo-600 data-active:text-white data-active:font-semibold data-active:shadow-sm data-active:shadow-blue-600/25",
                       isActive
                         ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-sm shadow-blue-600/25"
                         : "text-slate-600 hover:text-slate-900 hover:bg-blue-50/70",

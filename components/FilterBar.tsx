@@ -80,6 +80,7 @@ export default function FilterBar({
                     value={category}
                     className={cn(
                       "px-3 py-1 text-[11px] font-semibold rounded-full transition-all cursor-pointer",
+                      "data-active:bg-gradient-to-r data-active:from-blue-600 data-active:to-indigo-600 data-active:text-white data-active:shadow-sm",
                       isActive
                         ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
                         : "text-slate-600 hover:text-slate-900",
