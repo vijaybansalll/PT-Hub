@@ -1,13 +1,6 @@
 import { NextResponse } from "next/server";
-import { v2 as cloudinary } from "cloudinary";
 import { checkSession } from "@/app/utils/auth";
-
-// Configure Cloudinary backend SDK
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+import { cloudinary } from "@/app/utils/cloudinary";
 
 // Incoming video transformation applied before Cloudinary stores the final asset
 const VIDEO_UPLOAD_TRANSFORMATION = "c_limit,w_720,q_auto:good";

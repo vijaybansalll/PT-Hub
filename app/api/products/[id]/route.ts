@@ -5,6 +5,7 @@ import { z } from "zod";
 import { connectDB } from "@/app/utils/db";
 import { ProductModel } from "@/app/models/Product";
 import { checkSession } from "@/app/utils/auth";
+import { deleteCloudinaryVideo } from "@/app/utils/cloudinary";
 import { serializeProduct } from "@/app/utils/productsServer";
 
 type Params = Promise<{ id: string }>;
@@ -107,6 +108,13 @@ export async function DELETE(
     ).lean();
     if (!deleted) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    if (deleted.video) {
+      const stillInUse = await ProductModel.exists({ video: deleted.video });
+      if (!stillInUse) {
+        await deleteCloudinaryVideo(deleted.video);
+      }
     }
 
     revalidateCatalog();
