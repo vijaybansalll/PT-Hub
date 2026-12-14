@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -12,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import Logo from "@/components/Logo";
+import { invalidateClientSessionCache } from "@/app/utils/clientAuth";
 
 const formSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -34,7 +34,7 @@ const Login = () => {
         } else {
           setCheckingSession(false);
         }
-      } catch (err) {
+      } catch {
         setCheckingSession(false);
       }
     }
@@ -63,6 +63,7 @@ const Login = () => {
       const resData = await res.json();
 
       if (res.ok && resData.success) {
+        invalidateClientSessionCache();
         toast.success("Successfully logged in!", { id: toastId });
         router.push("/dashboard");
         router.refresh();

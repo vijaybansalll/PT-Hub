@@ -10,7 +10,9 @@ try {
 
 const uri = process.env.MONGODB_URI;
 if (!uri) {
-  throw new Error("Please define the MONGODB_URI environment variable inside .env");
+  throw new Error(
+    "Please define the MONGODB_URI environment variable inside .env",
+  );
 }
 
 interface MongooseCache {
@@ -27,37 +29,10 @@ if (!globalWithMongoose.mongoose) {
 }
 const cached = globalWithMongoose.mongoose;
 
-// Register connection status listeners
-if (mongoose.connection.listeners("connected").length === 0) {
-  mongoose.connection.on("connected", () => {
-    console.log("🟢 MongoDB connection status: CONNECTED successfully!");
-  });
-}
-
 if (mongoose.connection.listeners("error").length === 0) {
   mongoose.connection.on("error", (err) => {
-    console.error("🔴 MongoDB connection status: CONNECTION ERROR!");
-    console.error(`Error details: ${err.message}`);
+    console.error("MongoDB connection error:", err.message);
   });
-}
-
-if (mongoose.connection.listeners("disconnected").length === 0) {
-  mongoose.connection.on("disconnected", () => {
-    console.log("🟡 MongoDB connection status: DISCONNECTED.");
-  });
-}
-
-export function logConnectionStatus(): string {
-  const states = {
-    0: "🔴 Disconnected",
-    1: "🟢 Connected",
-    2: "🟡 Connecting",
-    3: "🟠 Disconnecting"
-  };
-  const stateNum = mongoose.connection.readyState as 0 | 1 | 2 | 3;
-  const status = states[stateNum] || "Unknown state";
-  console.log(`[Database Status Check] Current Mongoose Connection State: ${status}`);
-  return status;
 }
 
 export async function connectDB(): Promise<typeof mongoose> {
@@ -66,14 +41,15 @@ export async function connectDB(): Promise<typeof mongoose> {
   }
 
   if (!cached.promise) {
-    const opts = {
+    const opts: mongoose.ConnectOptions = {
       bufferCommands: false,
+      maxPoolSize: 10,
+      minPoolSize: 2,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
     };
 
-    cached.promise = mongoose.connect(uri!, opts).then((m) => {
-      console.log("Connected to MongoDB via Mongoose successfully.");
-      return m;
-    });
+    cached.promise = mongoose.connect(uri!, opts);
   }
 
   try {
@@ -86,10 +62,7 @@ export async function connectDB(): Promise<typeof mongoose> {
   return cached.conn;
 }
 
-// Re-export fallback function for legacy raw MongoDB driver support if needed
 export async function getDb() {
   await connectDB();
   return mongoose.connection.db;
 }
-
-

@@ -1,24 +1,30 @@
 import type { Metadata } from "next";
-import { Inter, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Cormorant_Garamond, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { cn } from "@/app/utils/cn";
+import NavigationMenuMobile from "@/components/navigation-menu-08";
 
-const inter = Inter({
-  variable: "--font-inter",
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
 });
 
+const cormorant = Cormorant_Garamond({
+  variable: "--font-display",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+});
+
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+  variable: "--font-mono",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "PT Hub - Smart Gadgets & Premium Jewellery",
-  description: "Shop incredibly useful Chinese gadgets, smart utilities, life-hacks, and exquisite handcrafted premium jewellery at PT Hub.",
+  title: "PT Hub — Chinese Products, Artificial Jewellery & Women's Dresses",
+  description:
+    "Discover smart Chinese lifestyle products, dazzling artificial jewellery, and elegant women's dresses curated for modern taste at PT Hub.",
 };
-
-import { cn } from "@/app/utils/cn";
-import NavigationMenuMobile from "@/components/navigation-menu-08";
 
 export default function RootLayout({
   children,
@@ -28,9 +34,14 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(inter.variable, geistMono.variable, "h-full antialiased")}
+      className={cn(
+        plusJakarta.variable,
+        cormorant.variable,
+        geistMono.variable,
+        "h-full antialiased",
+      )}
     >
-      <body className="min-h-full flex flex-col pb-16 md:pb-0">
+      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 pb-16 md:pb-0 selection:bg-blue-100 selection:text-blue-950">
         {children}
         <NavigationMenuMobile />
       </body>

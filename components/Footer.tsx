@@ -1,5 +1,6 @@
 import React from "react";
-import { FaInstagram, FaFacebookF, FaWhatsapp } from "react-icons/fa6";
+import Link from "next/link";
+import { FaInstagram, FaWhatsapp } from "react-icons/fa6";
 import { LuPhone } from "react-icons/lu";
 import Logo from "./Logo";
 
@@ -10,39 +11,34 @@ export default function Footer() {
 
   const navLinks = [
     { label: "Shop All", href: "/products" },
-    { label: "Smart Gadgets", href: "/products?category=Utilities" },
-    { label: "Luxury Jewellery", href: "/products?category=Jewellery" },
+    { label: "Women's Dresses", href: "/products?category=Dresses" },
+    { label: "Artificial Jewellery", href: "/products?category=Jewellery" },
+    { label: "Chinese Finds", href: "/products?category=Utilities" },
   ];
 
   const socialLinks = [
     {
       label: "Instagram",
       href: "https://www.instagram.com/pthubb",
-      icon: <FaInstagram className="h-5 w-5" />,
+      icon: <FaInstagram className="h-4.5 w-4.5" />,
     },
-    // {
-    //   label: "Facebook",
-    //   href: "https://facebook.com",
-    //   icon: <FaFacebookF className="h-5 w-5" />,
-    // },
     {
       label: "WhatsApp",
       href: `https://wa.me/${whatsapp}`,
-      icon: <FaWhatsapp className="h-5 w-5" />,
+      icon: <FaWhatsapp className="h-4.5 w-4.5" />,
     },
     {
       label: "Phone Call",
       href: `tel:${cleanPhone}`,
-      icon: <LuPhone className="h-5 w-5" />,
+      icon: <LuPhone className="h-4.5 w-4.5" />,
     },
   ];
 
   return (
-    <footer className="mt-auto border-t border-neutral-200/50 bg-white text-neutral-600 transition-colors duration-300 w-full font-sans py-6 md:py-10">
+    <footer className="mt-auto border-t border-slate-200/80 bg-white text-slate-600 transition-colors duration-300 w-full font-sans py-8 md:py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Upper footer grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-center pb-4 md:pb-8 border-b border-neutral-200/30">
-          {/* Left Side: Logo */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-center pb-6 md:pb-8 border-b border-slate-100">
+          {/* Left Side: Original Logo */}
           <div className="flex justify-center md:justify-start">
             <Logo />
           </div>
@@ -50,14 +46,15 @@ export default function Footer() {
           {/* Center: Useful Links */}
           <div className="flex justify-center">
             <nav>
-              <ul className="flex flex-wrap justify-center gap-4 md:gap-6 text-xs md:text-sm font-medium md:font-semibold text-neutral-500">
+              <ul className="flex flex-wrap justify-center gap-4 md:gap-6 text-xs md:text-sm font-semibold text-slate-600">
                 {navLinks.map((link) => (
                   <li key={link.href}>
-                    <a
+                    <Link
                       href={link.href}
-                      className="hover:text-blue-600 transition-colors">
+                      className="hover:text-blue-600 transition-colors"
+                    >
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -65,7 +62,7 @@ export default function Footer() {
           </div>
 
           {/* Right Side: Social Icons */}
-          <div className="flex justify-center md:justify-end gap-3.5">
+          <div className="flex justify-center md:justify-end gap-3">
             {socialLinks.map((social) => (
               <a
                 key={social.label}
@@ -73,7 +70,8 @@ export default function Footer() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-9 w-9 md:h-10 md:w-10 items-center justify-center rounded-full border border-neutral-200 bg-white hover:bg-neutral-50 hover:text-blue-600 transition-all hover:scale-105 shadow-sm cursor-pointer">
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all hover:scale-105 shadow-2xs cursor-pointer"
+              >
                 {social.icon}
               </a>
             ))}
@@ -81,8 +79,9 @@ export default function Footer() {
         </div>
 
         {/* Lower footer copyright */}
-        <div className="pt-6 text-center text-neutral-400 text-xs">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-400 text-xs">
           <p>&copy; {new Date().getFullYear()} PT Hub. All rights reserved.</p>
+          <p>Chinese Finds • Artificial Jewellery • Women&apos;s Dresses</p>
         </div>
       </div>
     </footer>

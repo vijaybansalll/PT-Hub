@@ -1,127 +1,131 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 import { LuStar, LuMessageSquare } from "react-icons/lu";
 
 interface Testimonial {
   id: string;
   name: string;
   role: string;
-  avatar: string;
   rating: number;
   content: string;
   itemBought: string;
+  accentGradient: string;
+  tagClass: string;
 }
 
 const TESTIMONIALS: Testimonial[] = [
   {
     id: "t1",
     name: "Harpreet Kaur",
-    role: "Housewife (Handiaya Bazar, Barnala)",
-    avatar: "",
+    role: "Handiaya Bazar, Barnala",
     rating: 5,
     content:
-      "Mera sona te chandi de gahne bilkul naye varge ho gaye! Eh sonic cleaner bhut vadiya kam karda hai. Barnala vich aida di cheez pehli var dekhi hai, ghare baithe hi safai ho jandi.",
+      "Mera sona te chandi de gahne bilkul naye varge ho gaye! Eh sonic cleaner bhut vadiya kam karda hai. Ghare baithe hi safai ho jandi.",
     itemBought: "Sonic-Wash Cleaner",
+    accentGradient: "from-cyan-600 to-blue-600",
+    tagClass: "bg-cyan-50 text-cyan-800 border-cyan-200/80",
   },
   {
     id: "t2",
     name: "Manpreet Kaur",
-    role: "Boutique Owner (Sadar Bazar, Barnala)",
-    avatar: "",
+    role: "Boutique Owner, Sadar Bazar",
     rating: 5,
     content:
-      "Sade boutique lai eh traditional Punjabi suits da kapda bhut ghaint te unique aa ji. Customer bhut khush hunde ne fitting te fabric dekh ke. PT Hub imported stuff lai best hai.",
-    itemBought: "Traditional Suit Fabric",
+      "Sade boutique lai eh traditional Punjabi suits te dresses da fabric bhut ghaint te unique aa ji. Customer fitting te color dekh ke khush hunde ne.",
+    itemBought: "Designer Dress Set",
+    accentGradient: "from-sky-600 to-blue-600",
+    tagClass: "bg-sky-50 text-sky-800 border-sky-200/80",
   },
   {
     id: "t3",
     name: "Rajwant Kaur",
-    role: "Government Teacher (KC Road, Barnala)",
-    avatar: "",
+    role: "Educator, KC Road",
     rating: 5,
     content:
-      "School te ghare copy checking te laptop use krde hoye mobile charge krna bhut aasan ho gya. Walnut wood da design bhut premium lagda. Bilkul value for money product hai.",
-    itemBought: "Mag-Charge Desk Base",
+      "School te ghare daily use lai Chinese smart organizers te accessories bhut kam de ne. Design v modern te bilkul value for money hai.",
+    itemBought: "Smart Desk Organizer",
+    accentGradient: "from-blue-600 to-indigo-600",
+    tagClass: "bg-blue-50 text-blue-700 border-blue-200/80",
   },
   {
     id: "t4",
     name: "Baljit Kaur",
-    role: "Cloth Tailor (Dhula Road, Barnala)",
-    avatar: "",
+    role: "Fashion Tailor, Dhula Road",
     rating: 5,
     content:
-      "Main apne suit designs naal match krn lai eh jade pendant mangvaeya si. Esdi chamak te stone quality lajawab hai ji. Customer dekhde hi kehande ne - bhut sohna lagda!",
-    itemBought: "Imperial Jade Pendant",
+      "Main apne suit designs naal match krn lai eh artificial kundan pendant mangvaeya si. Esdi chamak te finishing bilkul real vargi hai!",
+    itemBought: "Kundan Statement Set",
+    accentGradient: "from-indigo-600 to-blue-700",
+    tagClass: "bg-indigo-50 text-indigo-800 border-indigo-200/80",
   },
   {
     id: "t5",
     name: "Amritpal Kaur",
-    role: "Housewife (Club Road, Barnala)",
-    avatar: "",
+    role: "Homemaker, Club Road",
     rating: 5,
     content:
-      "Kitchen vich chawal te dalan sambhalna bhut saukha ho gya. scaling cup naal bilkul sahi naap milda. Sade Barnala de gharan vich aidi automatic chiz di bhut lod si!",
+      "Kitchen vich chawal te dalan sambhalna bhut saukha ho gya. Scaling cup naal bilkul sahi naap milda. Sade ghar vich aidi smart chiz di lod si!",
     itemBought: "Culinary Rice Dispenser",
+    accentGradient: "from-cyan-600 to-sky-600",
+    tagClass: "bg-cyan-50 text-cyan-800 border-cyan-200/80",
   },
   {
     id: "t6",
     name: "Jasvir Kaur",
-    role: "Boutique Designer (Patiala Road, Barnala)",
-    avatar: "",
+    role: "Boutique Designer, Patiala Road",
     rating: 5,
     content:
-      "Embroidery da kamm bhut hi bariki naal kita hoya hai ji. Fabric te stitching di quality no. 1 aa. Main apne boutique de special orders lai PT Hub to hi shopping krdi haan.",
-    itemBought: "Designer Embroidered Suit",
+      "Embroidery da kamm bhut hi bariki naal kita hoya hai ji. Fabric te pastel shades no. 1 ne. Main special orders lai PT Hub to hi shopping krdi haan.",
+    itemBought: "Embroidered Festive Suit",
+    accentGradient: "from-blue-600 to-sky-500",
+    tagClass: "bg-sky-50 text-sky-800 border-sky-200/80",
   },
 ];
 
 export default function Testimonials() {
-  // Split testimonials into two groups to run in opposite directions
-  const row1 = [...TESTIMONIALS];
-  const row2 = [...TESTIMONIALS].reverse();
-
-  // Duplicate arrays to create a seamless scrolling loop
-  const doubleRow1 = [...row1, ...row1];
-  const doubleRow2 = [...row2, ...row2];
+  const doubleRow1 = [...TESTIMONIALS, ...TESTIMONIALS];
 
   return (
-    <section className="w-full py-6 md:py-12 bg-neutral-50/50 border-t border-neutral-200/30 overflow-hidden font-sans">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-4 md:mb-8 text-center sm:text-left">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600 border border-blue-200/20">
-          <LuMessageSquare className="h-3.5 w-3.5" /> Customer Stories
+    <section className="relative w-full py-12 md:py-16 border-t border-slate-200/80 overflow-hidden font-sans">
+      {/* Contextual Background Photo */}
+      <div className="pointer-events-none absolute inset-0 -z-20">
+        <Image
+          src="/assets/images/bg-dresses.jpg"
+          alt="Boutique studio backdrop"
+          fill
+          sizes="100vw"
+          className="object-cover object-center opacity-25"
+        />
+      </div>
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-slate-50/92 via-blue-50/88 to-slate-50/95 backdrop-blur-[2px]" />
+
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mb-6 md:mb-10 text-center sm:text-left">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs">
+          <LuMessageSquare className="h-3.5 w-3.5 text-blue-600" />
+          <span>Customer Stories</span>
         </div>
-        <h2 className="mt-3 font-semibold md:font-extrabold text-lg md:text-4xl text-neutral-900 tracking-tight">
-          Loved by Tastemakers
+        <h2 className="mt-3 font-display font-bold text-2xl sm:text-4xl text-slate-900 tracking-tight">
+          Trusted by{" "}
+          <span className="italic font-semibold text-blue-600">Tastemakers</span>
         </h2>
-        <p className="mt-1 md:mt-2 max-w-2xl text-sm text-neutral-500 leading-relaxed">
-          See how our community of designers, architects, and creatives styling
-          their spaces and wardrobes with PT Hub premium goods.
+        <p className="mt-2 max-w-2xl text-sm md:text-base text-slate-600 leading-relaxed">
+          Real stories from shoppers styling their wardrobes with our women&apos;s
+          dresses, artificial jewellery, and clever Chinese home finds.
         </p>
       </div>
 
-      {/* Marquee Rows Container */}
-      <div className="flex flex-col gap-6 w-full relative">
-        {/* Row 1: Left to Right */}
-        <div className="flex overflow-hidden w-full select-none [mask-image:linear-gradient(to_right,transparent,white_10%,white_90%,transparent)]">
-          <div className="flex gap-4 w-max shrink-0 animate-marquee hover:[animation-play-state:paused] py-1">
-            {doubleRow1.map((testimonial, idx) => (
-              <TestimonialCard
-                key={`${testimonial.id}-row1-${idx}`}
-                testimonial={testimonial}
-              />
-            ))}
-          </div>
+      {/* Marquee Row */}
+      <div className="flex overflow-hidden w-full select-none [mask-image:linear-gradient(to_right,transparent,white_8%,white_92%,transparent)]">
+        <div className="flex gap-4 sm:gap-5 w-max shrink-0 animate-marquee hover:[animation-play-state:paused] py-2">
+          {doubleRow1.map((testimonial, idx) => (
+            <TestimonialCard
+              key={`${testimonial.id}-row1-${idx}`}
+              testimonial={testimonial}
+            />
+          ))}
         </div>
-
-        {/* Row 2: Right to Left (Reverse) */}
-        {/* <div className="flex overflow-hidden w-full select-none [mask-image:linear-gradient(to_right,transparent,white_10%,white_90%,transparent)]">
-          <div className="flex gap-4 w-max shrink-0 animate-marquee-reverse hover:[animation-play-state:paused] py-1">
-            {doubleRow2.map((testimonial, idx) => (
-              <TestimonialCard key={`${testimonial.id}-row2-${idx}`} testimonial={testimonial} />
-            ))}
-          </div>
-        </div> */}
       </div>
     </section>
   );
@@ -136,36 +140,40 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
     .slice(0, 2);
 
   return (
-    <div className="w-[300px] sm:w-[380px] shrink-0 p-3 md:p-5 rounded-xl border border-neutral-200/50 bg-white shadow-sm flex flex-col justify-between hover:shadow-md hover:border-neutral-300 transition-all duration-300 backdrop-blur-sm">
+    <div className="w-[300px] sm:w-[375px] shrink-0 p-5 rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-950/5 hover:border-blue-300 transition-all duration-300 backdrop-blur-sm">
       <div>
         {/* Stars and Bought Tag */}
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-4 gap-2">
           <div className="flex items-center gap-0.5">
             {[...Array(testimonial.rating)].map((_, i) => (
               <LuStar key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
             ))}
           </div>
-          <span className="text-[10px] font-medium md:font-bold text-blue-600 bg-blue-500/10 px-2 py-0.5 rounded-full border border-blue-500/10">
+          <span
+            className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${testimonial.tagClass}`}
+          >
             {testimonial.itemBought}
           </span>
         </div>
 
         {/* Content */}
-        <p className="text-xs md:text-sm text-neutral-600 leading-relaxed italic mb-1 md:mb-4">
+        <p className="text-xs md:text-sm text-slate-600 leading-relaxed italic mb-4">
           &ldquo;{testimonial.content}&rdquo;
         </p>
       </div>
 
       {/* Author Profile */}
-      <div className="flex items-center gap-3 border-t border-neutral-100 pt-2 md:pt-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-sky-500 text-white text-xs font-extrabold shadow-sm select-none">
+      <div className="flex items-center gap-3 border-t border-slate-100 pt-3">
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${testimonial.accentGradient} text-white text-xs font-extrabold shadow-sm select-none`}
+        >
           {initials}
         </div>
         <div>
-          <h4 className="text-xs md:text-sm font-medium md:font-bold text-neutral-900 leading-none">
+          <h4 className="text-xs md:text-sm font-bold text-slate-900 leading-none">
             {testimonial.name}
           </h4>
-          <span className="text-[9px] md:text-[11px] font-medium text-neutral-400 mt-1 block">
+          <span className="text-[11px] font-medium text-slate-500 mt-1 block">
             {testimonial.role}
           </span>
         </div>

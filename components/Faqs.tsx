@@ -16,71 +16,72 @@ const FAQ_QUESTIONS: FAQItem[] = [
     id: "item-1",
     title: "What does PT Hub specialize in?",
     content:
-      "PT Hub is a specialized boutique based in Barnala, Punjab, dealing in highly useful Chinese smart gadgets, home utilities, premium luxury jewellery, and high-quality unstitched ladies' suit fabrics/dress materials.",
+      "PT Hub is a curated boutique offering stylish women's dresses and suit sets, eye-catching artificial jewellery, and clever Chinese lifestyle & home utility products—all handpicked for quality and value.",
   },
   {
     id: "item-2",
     title: "How do I place an order?",
     content:
-      "Simply browse our catalog and click the 'Buy Now' button on any product. This will instantly redirect you to our WhatsApp DM with a pre-filled message of the product details. We will confirm your order and discuss shipping options directly in the chat.",
+      "Browse any collection, watch the product video preview, and tap 'Order via WhatsApp'. It opens a pre-filled WhatsApp message with the item name and price so we can confirm availability, sizing, or color right away.",
   },
   {
     id: "item-3",
     title: "How do you handle delivery and payments?",
     content:
-      "Since all orders are finalized directly in our WhatsApp DM, we arrange custom delivery options. We accept online UPI payments, bank transfers, and Cash on Delivery (COD) for Barnala and neighboring regions. No complex online checkouts or payment gateways needed!",
+      "All orders are confirmed personally on WhatsApp so you get tailored shipping updates. We accept UPI, bank transfers, and Cash on Delivery (COD) for Barnala and nearby areas.",
   },
   {
     id: "item-4",
-    title:
-      "Can I see real photos/videos of unstitched suit materials before buying?",
+    title: "Can I see close-up photos or videos of dresses and jewellery before buying?",
     content:
-      "Yes, absolutely! Once you connect with us in our WhatsApp DM, we can send you real-time photos, fabric videos, and answer any texture or quality queries you have before confirming.",
+      "Yes! Every listing includes a real product video, and when you message us on WhatsApp we are happy to share extra close-up clips, fabric drape views, or styling suggestions before you confirm.",
   },
   {
     id: "item-5",
-    title: "What kinds of gadgets and jewellery do you offer?",
+    title: "What kinds of Chinese products and artificial jewellery do you carry?",
     content:
-      "We offer innovative smart Chinese utilities (like sonic cleaners, automated dispensers, compact heaters) and premium handcrafted traditional and modern jewellery. Since we coordinate in WhatsApp, you can even request custom items not listed on the catalog!",
+      "Our Chinese Finds range from aesthetic home & kitchen organizers to smart beauty helpers. Our artificial jewellery spans lightweight kundan, pearl drops, festive chokers, and everyday statement pieces.",
   },
 ];
 
 export default function Faqs() {
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>("item-1");
 
   const toggleQuestion = (id: string) => {
     setOpenId(openId === id ? null : id);
   };
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-5 px-4 sm:px-6 lg:px-8 py-4.5 md:py-10 border-t border-neutral-200/30 font-sans">
+    <section className="mx-auto w-full max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8 py-10 md:py-14 font-sans">
       <div className="space-y-3 text-center sm:text-left">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600 border border-blue-200/20">
-          <LuCircleHelp className="h-3.5 w-3.5" /> Support Center
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200/80">
+          <LuCircleHelp className="h-3.5 w-3.5 text-blue-600" />
+          <span>Support Center</span>
         </div>
-        <h2 className="font-semibold md:font-extrabold text-lg md:text-4xl text-neutral-900 tracking-tight">
-          Frequently Asked Questions
+        <h2 className="font-display font-bold text-2xl sm:text-4xl text-slate-900 tracking-tight">
+          Frequently Asked{" "}
+          <span className="italic font-semibold text-blue-600">Questions</span>
         </h2>
-        <p className="max-w-2xl text-sm text-neutral-500 md:leading-relaxed">
-          Here are some common queries and responses from our customers. If you
-          don&apos;t find the answer you&apos;re looking for, feel free to reach
-          out to our team.
+        <p className="max-w-2xl text-sm md:text-base text-slate-600 leading-relaxed">
+          Everything you need to know about ordering our dresses, artificial
+          jewellery, and Chinese lifestyle imports.
         </p>
       </div>
 
-      <div className="rounded-xl border border-neutral-200/60 bg-white/50 divide-y divide-neutral-200/50 overflow-hidden shadow-sm backdrop-blur-sm">
+      <div className="rounded-3xl border border-slate-200/80 bg-white/95 divide-y divide-slate-100 overflow-hidden shadow-sm backdrop-blur-sm">
         {FAQ_QUESTIONS.map((item) => {
           const isOpen = openId === item.id;
           return (
             <div key={item.id} className="transition-colors duration-200">
               <button
                 onClick={() => toggleQuestion(item.id)}
-                className="flex w-full items-center justify-between px-6 py-4.5 text-left text-sm sm:text-base font-medium md:font-bold text-neutral-800 hover:text-blue-600 focus:outline-none transition-colors cursor-pointer">
+                className="flex w-full items-center justify-between gap-4 px-5 sm:px-6 py-4.5 text-left text-sm sm:text-base font-bold text-slate-900 hover:text-blue-600 focus:outline-none transition-colors cursor-pointer"
+              >
                 <span>{item.title}</span>
                 <LuChevronDown
                   className={cn(
-                    "h-4.5 w-4.5 text-neutral-400 transition-transform duration-250",
-                    isOpen && "rotate-180 text-blue-500",
+                    "h-4.5 w-4.5 shrink-0 text-slate-400 transition-transform duration-250",
+                    isOpen && "rotate-180 text-blue-600",
                   )}
                 />
               </button>
@@ -92,8 +93,9 @@ export default function Faqs() {
                   opacity: isOpen ? 1 : 0,
                 }}
                 transition={{ duration: 0.25, ease: [0.04, 0.62, 0.23, 0.98] }}
-                className="overflow-hidden px-6">
-                <div className="pb-4.5 text-xs sm:text-sm text-neutral-500 leading-relaxed">
+                className="overflow-hidden px-5 sm:px-6"
+              >
+                <div className="pb-4.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
                   {item.content}
                 </div>
               </motion.div>

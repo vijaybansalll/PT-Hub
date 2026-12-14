@@ -22,7 +22,7 @@ function FieldLabel({ className, ...props }: React.LabelHTMLAttributes<HTMLLabel
 }
 
 interface FieldErrorProps extends React.HTMLAttributes<HTMLParagraphElement> {
-  errors?: (any | string | null | undefined)[]
+  errors?: ({ message?: string } | string | null | undefined)[]
 }
 
 function FieldError({

@@ -4,9 +4,14 @@ import { deleteSession } from "@/app/utils/auth";
 export async function POST() {
   try {
     await deleteSession();
-    return NextResponse.json({ success: true, message: "Logged out successfully" });
-  } catch (error: any) {
+    return NextResponse.json({
+      success: true,
+      message: "Logged out successfully",
+    });
+  } catch (error: unknown) {
     console.error("Logout API error:", error);
-    return NextResponse.json({ error: error.message || "An unexpected error occurred" }, { status: 500 });
+    const message =
+      error instanceof Error ? error.message : "An unexpected error occurred";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

@@ -13,17 +13,16 @@ import {
   LuSparkles,
   LuTrendingUp,
   LuVideo,
-  LuTags,
   LuLayers,
   LuUser,
   LuSlidersHorizontal,
   LuIndianRupee,
 } from "react-icons/lu";
-import { cn } from "@/app/utils/cn";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
-import { Badge } from "@/components/ui/badge";
 import { Product } from "@/app/data";
+import { invalidateClientProductsCache } from "@/app/utils/products";
+import { invalidateClientSessionCache } from "@/app/utils/clientAuth";
 import Logo from "@/components/Logo";
 import StatCard from "@/components/StatCard";
 import FormInput from "@/components/FormInput";
@@ -65,13 +64,11 @@ import {
 } from "@/components/ui/combobox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 export default function DashboardPage() {
   const router = useRouter();
 
   // Auth state
-  const [isAdmin, setIsAdmin] = useState(false);
   const [adminUser, setAdminUser] = useState<{
     name: string;
     email: string;
@@ -114,6 +111,8 @@ export default function DashboardPage() {
   const [formIsNew, setFormIsNew] = useState(false);
   const [formIsPopular, setFormIsPopular] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const [videoError, setVideoError] = useState(false);
+  const [descriptionError, setDescriptionError] = useState(false);
 
   // Verify authentication on mount
   useEffect(() => {
@@ -122,7 +121,6 @@ export default function DashboardPage() {
         const res = await fetch("/api/auth/session");
         const data = await res.json();
         if (data.authenticated && data.user) {
-          setIsAdmin(true);
           setAdminUser(data.user);
           setCheckingSession(false);
           // Fetch products once authenticated
@@ -166,7 +164,9 @@ export default function DashboardPage() {
     setFormRating("4.5");
     setFormReviewsCount("15");
     setFormVideo("");
+    setVideoError(false);
     setFormDescription("");
+    setDescriptionError(false);
     setFormIsNew(true);
     setFormIsPopular(false);
     setIsFormModalOpen(true);
@@ -181,7 +181,9 @@ export default function DashboardPage() {
     setFormRating(product.rating.toString());
     setFormReviewsCount(product.reviewsCount.toString());
     setFormVideo(product.video);
+    setVideoError(false);
     setFormDescription(product.description);
+    setDescriptionError(false);
     setFormIsNew(!!product.isNew);
     setFormIsPopular(!!product.isPopular);
     setIsFormModalOpen(true);
@@ -199,6 +201,18 @@ export default function DashboardPage() {
 
     if (!formName || !formCategory || !formPrice) {
       toast.error("Please fill in all required fields.");
+      return;
+    }
+
+    if (!formVideo.trim()) {
+      setVideoError(true);
+      toast.error("Please upload a Product Video Lookbook.");
+      return;
+    }
+
+    if (!formDescription.trim()) {
+      setDescriptionError(true);
+      toast.error("Please enter a product description.");
       return;
     }
 
@@ -250,6 +264,7 @@ export default function DashboardPage() {
       const data = await res.json();
 
       if (res.ok) {
+        invalidateClientProductsCache();
         toast.success(
           isEdit
             ? "Product updated successfully!"
@@ -280,6 +295,7 @@ export default function DashboardPage() {
       const data = await res.json();
 
       if (res.ok) {
+        invalidateClientProductsCache();
         toast.success("Product deleted successfully!", { id: toastId });
         setIsDeleteModalOpen(false);
         setProductToDelete(null);
@@ -298,6 +314,7 @@ export default function DashboardPage() {
     try {
       const res = await fetch("/api/auth/logout", { method: "POST" });
       if (res.ok) {
+        invalidateClientSessionCache();
         toast.success("Logged out successfully.");
         router.push("/login");
       } else {
@@ -945,22 +962,39 @@ export default function DashboardPage() {
               {/* Secure Cloudinary Video Upload (input-12 component) */}
               <VideoUploadInput
                 value={formVideo}
-                onChange={setFormVideo}
+                onChange={(url) => {
+                  setFormVideo(url);
+                  if (url.trim()) setVideoError(false);
+                }}
                 isUploading={isUploadingVideo}
                 setIsUploading={setIsUploadingVideo}
+                hasError={videoError}
               />
 
               {/* Description */}
               <div className="space-y-1.5 flex flex-col">
                 <label className="text-xs font-semibold tracking-tight text-neutral-500">
-                  Description
+                  Description *
                 </label>
                 <textarea
                   rows={5}
+                  required
                   value={formDescription}
-                  onChange={(e) => setFormDescription(e.target.value)}
+                  onChange={(e) => {
+                    setFormDescription(e.target.value);
+                    if (e.target.value.trim()) setDescriptionError(false);
+                  }}
                   placeholder="Describe this product catalog entry..."
-                  className="flex w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-950 resize-none"></textarea>
+                  className={`flex w-full rounded-md border bg-white px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-neutral-400 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-neutral-950 resize-none ${
+                    descriptionError && !formDescription.trim()
+                      ? "border-red-500 bg-red-50/30"
+                      : "border-neutral-200"
+                  }`}></textarea>
+                {descriptionError && !formDescription.trim() && (
+                  <p className="text-[11px] font-medium text-red-500">
+                    Description is required.
+                  </p>
+                )}
               </div>
 
               {/* Checkbox Flags */}
@@ -996,8 +1030,13 @@ export default function DashboardPage() {
               </button>
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center rounded-md text-xs font-semibold bg-neutral-900 text-white hover:bg-neutral-800 h-8 px-4 transition-colors cursor-pointer shadow-sm">
-                {currentProduct ? "Save Changes" : "Create Product"}
+                disabled={isUploadingVideo}
+                className="w-full inline-flex items-center justify-center rounded-md text-xs font-semibold bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed h-8 px-4 transition-colors cursor-pointer shadow-sm">
+                {isUploadingVideo
+                  ? "Optimizing Video..."
+                  : currentProduct
+                    ? "Save Changes"
+                    : "Create Product"}
               </button>
             </DialogFooter>
           </form>

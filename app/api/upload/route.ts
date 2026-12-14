@@ -9,7 +9,10 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
-export async function POST(request: Request) {
+// Incoming video transformation applied before Cloudinary stores the final asset
+const VIDEO_UPLOAD_TRANSFORMATION = "c_limit,w_720,q_auto:good";
+
+export async function POST() {
   try {
     // 1. Authorize session
     const isAuthed = await checkSession();
@@ -17,19 +20,21 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // 2. Generate Cloudinary signature for client-side direct upload
+    // 2. Generate Cloudinary signature for optimized client-side direct upload
     const timestamp = Math.round(new Date().getTime() / 1000);
     const folder = "pt-hub-videos";
+    const transformation = VIDEO_UPLOAD_TRANSFORMATION;
 
     // Cloudinary signature parameters (must be sorted alphabetically for signing)
     const paramsToSign = {
       folder,
       timestamp,
+      transformation,
     };
 
     const signature = cloudinary.utils.api_sign_request(
       paramsToSign,
-      process.env.CLOUDINARY_API_SECRET!
+      process.env.CLOUDINARY_API_SECRET!,
     );
 
     return NextResponse.json({
@@ -38,12 +43,14 @@ export async function POST(request: Request) {
       cloudName: process.env.CLOUDINARY_CLOUD_NAME,
       apiKey: process.env.CLOUDINARY_API_KEY,
       folder,
+      transformation,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Cloudinary signature generation error:", error);
-    return NextResponse.json(
-      { error: error.message || "Failed to generate upload signature" },
-      { status: 500 }
-    );
+    const message =
+      error instanceof Error
+        ? error.message
+        : "Failed to generate upload signature";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

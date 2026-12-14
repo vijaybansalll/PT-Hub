@@ -8,8 +8,13 @@ export async function GET() {
       return NextResponse.json({ authenticated: false, user: null });
     }
     return NextResponse.json({ authenticated: true, user });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Session API error:", error);
-    return NextResponse.json({ authenticated: false, error: error.message }, { status: 500 });
+    const message =
+      error instanceof Error ? error.message : "Session verification failed";
+    return NextResponse.json(
+      { authenticated: false, error: message },
+      { status: 500 },
+    );
   }
 }

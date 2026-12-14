@@ -1,41 +1,49 @@
 import { Product } from "@/app/data";
 
-export async function getProducts(): Promise<Product[]> {
-  if (typeof window === "undefined") {
-    // Server-Side Execution (SSR or Build)
+let inflightRequest: Promise<Product[]> | null = null;
+let cachedProducts: Product[] | null = null;
+
+/**
+ * Fetches the product catalog on the client with automatic in-flight
+ * deduplication so concurrent mounts share a single network request.
+ */
+export async function getProducts(options?: {
+  forceRefresh?: boolean;
+}): Promise<Product[]> {
+  const forceRefresh = options?.forceRefresh ?? false;
+
+  if (!forceRefresh && cachedProducts) {
+    return cachedProducts;
+  }
+
+  if (!forceRefresh && inflightRequest) {
+    return inflightRequest;
+  }
+
+  const requestPromise = (async () => {
     try {
-      const { connectDB } = await import("@/app/utils/db");
-      await connectDB();
-      const { ProductModel } = await import("@/app/models/Product");
-      const products = await ProductModel.find({}).lean();
-      
-      return products.map((p: any) => ({
-        id: p.id || p._id.toString(),
-        name: p.name || "",
-        category: p.category || "Utilities",
-        price: p.price || 0,
-        rating: p.rating || 0,
-        reviewsCount: p.reviewsCount || 0,
-        video: p.video || "",
-        description: p.description || "",
-        isNew: p.isNew ?? false,
-        isPopular: p.isPopular ?? false,
-      })) as Product[];
-    } catch (error) {
-      console.error("Error retrieving products from Mongoose during SSR", error);
-      return [];
-    }
-  } else {
-    // Client-Side Execution (Browser)
-    try {
-      const res = await fetch("/api/products", { cache: "no-store" });
+      const res = await fetch("/api/products", {
+        cache: forceRefresh ? "no-store" : "default",
+      });
       if (!res.ok) {
         throw new Error("Failed to fetch products from API");
       }
-      return await res.json();
+      const data = (await res.json()) as Product[];
+      cachedProducts = data;
+      return data;
     } catch (error) {
-      console.error("Error fetching products from API, returning empty list", error);
-      return [];
+      console.error("Error fetching products from API:", error);
+      return cachedProducts ?? [];
+    } finally {
+      inflightRequest = null;
     }
-  }
+  })();
+
+  inflightRequest = requestPromise;
+  return requestPromise;
+}
+
+export function invalidateClientProductsCache(): void {
+  cachedProducts = null;
+  inflightRequest = null;
 }

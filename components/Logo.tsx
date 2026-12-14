@@ -1,5 +1,4 @@
 import React from "react";
-import { LuGem } from "react-icons/lu";
 import { cn } from "@/app/utils/cn";
 import { HiMiniShoppingBag } from "react-icons/hi2";
 import Link from "next/link";
