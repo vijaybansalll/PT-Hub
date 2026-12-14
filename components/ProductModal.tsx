@@ -85,12 +85,12 @@ export default function ProductModal({
               <LuX className="h-4 w-4 md:h-4.5 md:w-4.5" />
             </Button>
 
-            {/* Inner Content Container */}
+            {/* Inner Content Container (Scrollable on Mobile above Fixed Footer) */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.1, duration: 0.25 }}
-              className="flex flex-col md:flex-row w-full h-full overflow-y-auto md:overflow-hidden"
+              className="flex flex-col md:flex-row w-full flex-1 min-h-0 overflow-y-auto md:overflow-hidden"
             >
               {/* Left Side Media Section */}
               <div className="w-full md:w-1/2 p-2 sm:p-4 md:p-6 flex flex-col border-b md:border-b-0 md:border-r border-slate-200/70 bg-slate-50 shrink-0">
@@ -263,11 +263,11 @@ export default function ProductModal({
                   </div>
                 </div>
 
-                {/* Bottom Action buttons */}
-                <div className="mt-4 md:mt-6 pt-3 sm:pt-4 border-t border-slate-100 flex flex-col sm:flex-row gap-2 sm:gap-2.5">
+                {/* Bottom Action buttons (Desktop) */}
+                <div className="hidden md:flex mt-6 pt-4 border-t border-slate-100 flex-row gap-2.5">
                   <Button
                     onClick={onBuyNow}
-                    className="flex-1 py-2 px-4 sm:py-2.5 sm:px-5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs md:text-sm shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:scale-[1.01] active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer h-10 md:h-12 border-0"
+                    className="flex-1 py-2.5 px-5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:scale-[1.01] active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer h-12 border-0"
                   >
                     <LuShoppingBag className="h-4 w-4" />
                     Order via WhatsApp
@@ -277,7 +277,7 @@ export default function ProductModal({
                     variant={isFavorite ? "secondary" : "outline"}
                     onClick={onToggleFavorite}
                     className={cn(
-                      "hidden md:flex py-2.5 px-5 rounded-full font-bold text-xs md:text-sm items-center justify-center gap-2 hover:scale-[1.01] active:scale-95 transition-all cursor-pointer h-11 md:h-12 border",
+                      "flex py-2.5 px-5 rounded-full font-bold text-sm items-center justify-center gap-2 hover:scale-[1.01] active:scale-95 transition-all cursor-pointer h-12 border",
                       isFavorite
                         ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
                         : "bg-white text-slate-800 border-slate-200 hover:bg-slate-50",
@@ -294,6 +294,17 @@ export default function ProductModal({
                 </div>
               </div>
             </motion.div>
+
+            {/* Fixed Bottom Order Button (Mobile Only) */}
+            <div className="md:hidden shrink-0 border-t border-slate-200/80 bg-white/95 backdrop-blur-md p-3">
+              <Button
+                onClick={onBuyNow}
+                className="w-full py-2.5 px-4 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-600/25 active:scale-95 transition-all text-center flex items-center justify-center gap-2 cursor-pointer h-10.5 border-0"
+              >
+                <LuShoppingBag className="h-4 w-4" />
+                Order via WhatsApp
+              </Button>
+            </div>
           </motion.div>
         </div>
       )}

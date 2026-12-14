@@ -228,7 +228,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-y-3 sm:gap-y-8 gap-x-2.5 sm:gap-x-6 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 xl:gap-8">
             {paginatedProducts.map((product) => (
               <ProductCard
                 key={product.id}

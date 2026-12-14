@@ -1,129 +1,58 @@
-"use client";
-
-import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  LuSparkles,
-  LuArrowRight,
-  LuGem,
-  LuShirt,
-  LuWandSparkles,
-} from "react-icons/lu";
+import { LuArrowRight } from "react-icons/lu";
 
 interface HeroProps {
-  tag?: string;
   title?: string;
   description?: string;
 }
 
-const HIGHLIGHTS = [
-  {
-    label: "Women's Dresses",
-    href: "/products?category=Dresses",
-    icon: LuShirt,
-    pillClass: "bg-white/90 text-sky-900 border-sky-200 hover:bg-sky-50",
-    dotClass: "bg-sky-600",
-  },
-  {
-    label: "Artificial Jewellery",
-    href: "/products?category=Jewellery",
-    icon: LuGem,
-    pillClass: "bg-white/90 text-indigo-900 border-indigo-200 hover:bg-indigo-50",
-    dotClass: "bg-indigo-600",
-  },
-  {
-    label: "Chinese Finds",
-    href: "/products?category=Utilities",
-    icon: LuWandSparkles,
-    pillClass: "bg-white/90 text-cyan-900 border-cyan-200 hover:bg-cyan-50",
-    dotClass: "bg-cyan-600",
-  },
-];
-
 export default function Hero({
-  tag = "Curated Elegance • Modern Living",
-  title = "Dresses, Dazzling Jewellery & Clever Chinese Finds",
-  description = "Step into a curated boutique of graceful women's dresses, statement artificial jewellery, and smart Chinese lifestyle products—handpicked to elevate your wardrobe and home.",
+  title = "Modern Style & Everyday Essentials",
+  description = "Explore curated women's dresses, artificial jewellery, and smart Chinese lifestyle products.",
 }: HeroProps) {
   return (
-    <section className="relative overflow-hidden pt-5 pb-6 sm:pt-14 sm:pb-16 lg:pt-20 lg:pb-20 border-b border-blue-100/80">
-      {/* Contextual Hero Background Image */}
-      <div className="pointer-events-none absolute inset-0 -z-20">
-        <Image
-          src="/assets/images/bg-hero.jpg"
-          alt="Curated boutique backdrop featuring silk fabric, imitation jewellery, and lifestyle decor"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover object-center opacity-55"
-        />
-      </div>
+    <section
+      id="hero-section"
+      className="relative overflow-hidden bg-slate-950 min-h-[440px] sm:min-h-[540px] lg:min-h-[620px] flex items-end md:items-center pt-20 pb-8 sm:pt-28 sm:pb-14"
+    >
+      {/* Full-Bleed Sharp Background Video */}
+      <video
+        src="/hero-section.mp4"
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
+      />
 
-      {/* Professional Blue & Cool Ivory Frosted Overlay */}
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/85 via-blue-50/78 to-slate-50/95 backdrop-blur-[2px]" />
+      {/* Subtle Top Edge Scrim for Transparent Navbar Legibility */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-slate-950/65 to-transparent" />
 
-      <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
-          className="mx-auto max-w-4xl text-center flex flex-col items-center"
-        >
-          {/* Accent Eyebrow Badge */}
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 sm:px-4 sm:py-1.5 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-xs backdrop-blur-sm">
-            <LuSparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-blue-600" />
-            <span>{tag}</span>
-          </div>
+      {/* Directional Scrim: Bottom-Up on Mobile, Left-to-Right on Desktop (Keeps Video Clear) */}
+      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent md:bg-gradient-to-r md:from-slate-950/80 md:via-slate-950/35 md:to-transparent" />
 
-          {/* Editorial Headline */}
-          <h1 className="mt-3 sm:mt-5 font-display text-2xl sm:text-5xl lg:text-[64px] font-bold tracking-tight text-slate-900 leading-[1.12] sm:leading-[1.06]">
-            {title.split("&")[0]}
-            <span className="italic font-semibold bg-gradient-to-r from-blue-700 via-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              &amp;{title.split("&")[1] ?? ""}
-            </span>
+      <div className="relative z-20 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="max-w-xl text-left">
+          <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08] drop-shadow-[0_2px_12px_rgba(2,6,23,0.6)]">
+            {title}
           </h1>
 
-          {/* Subtitle */}
-          <p className="mt-2.5 sm:mt-5 max-w-2xl text-xs sm:text-lg text-slate-600 leading-relaxed">
+          <p className="mt-3 sm:mt-4 max-w-md text-xs sm:text-base md:text-lg text-slate-100/95 leading-relaxed drop-shadow-[0_1px_8px_rgba(2,6,23,0.55)]">
             {description}
           </p>
 
-          {/* Primary & Secondary CTAs */}
-          <div className="mt-4 sm:mt-7 flex flex-wrap items-center justify-center gap-2 sm:gap-3.5">
+          <div className="mt-5 sm:mt-7">
             <Link
               href="/products"
-              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-5 py-2.5 sm:px-7 sm:py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-600/25 hover:shadow-blue-600/40 hover:scale-[1.02] active:scale-95 transition-all"
+              className="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 px-6 py-2.5 sm:px-8 sm:py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-slate-950/40 ring-1 ring-white/20 hover:scale-[1.02] active:scale-95 transition-all"
             >
-              <span>Shop All Collections</span>
-              <LuArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            </Link>
-            <Link
-              href="/products?category=Dresses"
-              className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/95 hover:bg-blue-50 px-4 py-2.5 sm:px-6 sm:py-3.5 text-xs sm:text-sm font-semibold text-slate-900 shadow-xs transition-all"
-            >
-              <span>Explore Dresses</span>
+              <span>Shop Collection</span>
+              <LuArrowRight className="h-4 w-4" />
             </Link>
           </div>
-
-          {/* Quick Category Pills */}
-          <div className="mt-4 sm:mt-7 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5">
-            {HIGHLIGHTS.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-xs font-semibold transition-all shadow-2xs backdrop-blur-sm ${item.pillClass}`}
-                >
-                  <span className={`h-1.5 w-1.5 sm:h-2 sm:w-2 rounded-full ${item.dotClass}`} />
-                  <Icon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

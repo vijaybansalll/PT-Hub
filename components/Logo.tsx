@@ -6,17 +6,38 @@ import Link from "next/link";
 interface LogoProps {
   className?: string;
   showText?: boolean;
+  inverted?: boolean;
 }
 
-export default function Logo({ className = "", showText = true }: LogoProps) {
+export default function Logo({
+  className = "",
+  showText = true,
+  inverted = false,
+}: LogoProps) {
   return (
     <Link href="/">
       <div className={cn("flex items-center gap-1 select-none", className)}>
-        <HiMiniShoppingBag className="size-5.5 sm:size-6 md:size-8 text-blue-600" />
+        <HiMiniShoppingBag
+          className={cn(
+            "size-5.5 sm:size-6 md:size-8 transition-colors duration-300",
+            inverted ? "text-sky-600" : "text-blue-600",
+          )}
+        />
 
         {showText && (
-          <span className="font-bold tracking-tight text-lg sm:text-xl md:text-2xl text-neutral-800 font-sans">
-            pt<span className="text-neutral-800 font-light">Hub</span>
+          <span
+            className={cn(
+              "font-bold tracking-tight text-lg sm:text-xl md:text-2xl font-sans transition-colors duration-300",
+              inverted ? "text-white" : "text-neutral-800",
+            )}>
+            pt
+            <span
+              className={cn(
+                "font-light transition-colors duration-300",
+                inverted ? "text-blue-100" : "text-neutral-800",
+              )}>
+              Hub
+            </span>
           </span>
         )}
       </div>
