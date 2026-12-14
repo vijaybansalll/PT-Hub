@@ -35,9 +35,9 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="mt-auto border-t border-slate-200/80 bg-white text-slate-600 transition-colors duration-300 w-full font-sans py-8 md:py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-center pb-6 md:pb-8 border-b border-slate-100">
+    <footer className="mt-auto border-t border-slate-200/80 bg-white text-slate-600 transition-colors duration-300 w-full font-sans py-6 md:py-12">
+      <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 items-center pb-4 md:pb-8 border-b border-slate-100">
           {/* Left Side: Original Logo */}
           <div className="flex justify-center md:justify-start">
             <Logo />
@@ -46,7 +46,7 @@ export default function Footer() {
           {/* Center: Useful Links */}
           <div className="flex justify-center">
             <nav>
-              <ul className="flex flex-wrap justify-center gap-4 md:gap-6 text-xs md:text-sm font-semibold text-slate-600">
+              <ul className="flex flex-wrap justify-center gap-3 sm:gap-5 md:gap-6 text-[11px] sm:text-xs md:text-sm font-semibold text-slate-600">
                 {navLinks.map((link) => (
                   <li key={link.href}>
                     <Link
@@ -62,7 +62,7 @@ export default function Footer() {
           </div>
 
           {/* Right Side: Social Icons */}
-          <div className="flex justify-center md:justify-end gap-3">
+          <div className="flex justify-center md:justify-end gap-2.5 sm:gap-3">
             {socialLinks.map((social) => (
               <a
                 key={social.label}
@@ -70,7 +70,7 @@ export default function Footer() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all hover:scale-105 shadow-2xs cursor-pointer"
+                className="flex h-8.5 w-8.5 sm:h-10 sm:w-10 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all hover:scale-105 shadow-2xs cursor-pointer"
               >
                 {social.icon}
               </a>
@@ -79,7 +79,7 @@ export default function Footer() {
         </div>
 
         {/* Lower footer copyright */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-slate-400 text-xs">
+        <div className="pt-4 sm:pt-6 flex flex-col sm:flex-row items-center justify-between gap-1.5 text-center text-slate-400 text-[11px] sm:text-xs">
           <p>&copy; {new Date().getFullYear()} PT Hub. All rights reserved.</p>
           <p>Chinese Finds • Artificial Jewellery • Women&apos;s Dresses</p>
         </div>

@@ -52,35 +52,35 @@ export default function Faqs() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-6 px-4 sm:px-6 lg:px-8 py-10 md:py-14 font-sans">
-      <div className="space-y-3 text-center sm:text-left">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200/80">
-          <LuCircleHelp className="h-3.5 w-3.5 text-blue-600" />
+    <section className="mx-auto w-full max-w-3xl space-y-4 sm:space-y-6 px-3.5 sm:px-6 lg:px-8 py-7 sm:py-10 md:py-14 font-sans">
+      <div className="space-y-2 sm:space-y-3 text-center sm:text-left">
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80">
+          <LuCircleHelp className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-blue-600" />
           <span>Support Center</span>
         </div>
-        <h2 className="font-display font-bold text-2xl sm:text-4xl text-slate-900 tracking-tight">
+        <h2 className="font-display font-bold text-xl sm:text-4xl text-slate-900 tracking-tight">
           Frequently Asked{" "}
           <span className="italic font-semibold text-blue-600">Questions</span>
         </h2>
-        <p className="max-w-2xl text-sm md:text-base text-slate-600 leading-relaxed">
+        <p className="max-w-2xl text-xs sm:text-sm md:text-base text-slate-600 leading-relaxed">
           Everything you need to know about ordering our dresses, artificial
           jewellery, and Chinese lifestyle imports.
         </p>
       </div>
 
-      <div className="rounded-3xl border border-slate-200/80 bg-white/95 divide-y divide-slate-100 overflow-hidden shadow-sm backdrop-blur-sm">
+      <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 divide-y divide-slate-100 overflow-hidden shadow-sm backdrop-blur-sm">
         {FAQ_QUESTIONS.map((item) => {
           const isOpen = openId === item.id;
           return (
             <div key={item.id} className="transition-colors duration-200">
               <button
                 onClick={() => toggleQuestion(item.id)}
-                className="flex w-full items-center justify-between gap-4 px-5 sm:px-6 py-4.5 text-left text-sm sm:text-base font-bold text-slate-900 hover:text-blue-600 focus:outline-none transition-colors cursor-pointer"
+                className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4.5 text-left text-xs sm:text-base font-bold text-slate-900 hover:text-blue-600 focus:outline-none transition-colors cursor-pointer"
               >
                 <span>{item.title}</span>
                 <LuChevronDown
                   className={cn(
-                    "h-4.5 w-4.5 shrink-0 text-slate-400 transition-transform duration-250",
+                    "h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0 text-slate-400 transition-transform duration-250",
                     isOpen && "rotate-180 text-blue-600",
                   )}
                 />
@@ -93,9 +93,9 @@ export default function Faqs() {
                   opacity: isOpen ? 1 : 0,
                 }}
                 transition={{ duration: 0.25, ease: [0.04, 0.62, 0.23, 0.98] }}
-                className="overflow-hidden px-5 sm:px-6"
+                className="overflow-hidden px-4 sm:px-6"
               >
-                <div className="pb-4.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <div className="pb-3.5 sm:pb-4.5 text-[11px] sm:text-sm text-slate-600 leading-relaxed">
                   {item.content}
                 </div>
               </motion.div>

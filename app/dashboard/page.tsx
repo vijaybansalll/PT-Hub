@@ -489,14 +489,14 @@ export default function DashboardPage() {
       <Toaster richColors position="top-right" />
       {/* Main Navigation Header (Shadcn Style) */}
       <header className="border-b border-neutral-200 bg-white/95 backdrop-blur-sm sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-3">
-              <Logo className="scale-90" />
+        <div className="max-w-7xl mx-auto px-3.5 sm:px-6 h-13 sm:h-16 flex items-center justify-between">
+          <div className="flex items-center gap-4 sm:gap-6">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <Logo className="scale-95 sm:scale-90" />
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-neutral-100/80 text-neutral-650 border border-neutral-200/50">
               <LuUser className="w-3.5 h-3.5 text-neutral-500" />
               <span className="text-xs font-semibold">
@@ -507,36 +507,36 @@ export default function DashboardPage() {
               variant="outline"
               size="sm"
               onClick={handleLogout}
-              className="hover:text-red-600 hover:bg-red-50/50 transition-all cursor-pointer h-9 rounded-lg">
-              <LuLogOut className="w-3.5 h-3.5 mr-1.5" />
+              className="hover:text-red-600 hover:bg-red-50/50 transition-all cursor-pointer h-8 sm:h-9 px-2.5 sm:px-3 text-xs rounded-lg">
+              <LuLogOut className="w-3.5 h-3.5 mr-1 sm:mr-1.5" />
               <span>Log Out</span>
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-8 space-y-8">
+      <main className="max-w-7xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-8">
         {/* Welcome Section */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="space-y-1">
-            <h2 className="text-xl md:text-3xl font-semibold md:font-bold tracking-tight text-neutral-900">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
+          <div className="space-y-0.5 sm:space-y-1">
+            <h2 className="text-lg sm:text-2xl md:text-3xl font-semibold md:font-bold tracking-tight text-neutral-900">
               Products Database
             </h2>
-            <p className="text-xs md:text-sm text-neutral-550">
+            <p className="text-[11px] sm:text-xs md:text-sm text-neutral-550">
               Manage your products database inventory metrics, entry details,
               and categories.
             </p>
           </div>
           <Button
             onClick={handleOpenAddModal}
-            className="inline-flex items-center justify-center rounded-lg text-sm font-semibold bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 h-9 px-4 py-2 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer">
-            <LuPlus className="w-4 h-4 mr-2" />
+            className="inline-flex items-center justify-center rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm hover:bg-blue-500 h-8.5 sm:h-9 px-3.5 sm:px-4 py-2 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer">
+            <LuPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
             <span>Add New Product</span>
           </Button>
         </div>
 
         {/* Statistical Cards Panel */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 md:gap-5">
           {statCardsConfig.map((card) => (
             <StatCard key={card.id} {...card} />
           ))}

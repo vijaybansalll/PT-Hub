@@ -75,8 +75,8 @@ const SHOWCASE_CATEGORIES: CategoryCardItem[] = [
 
 export default function CategoryShowcase() {
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 md:pt-12 pb-8 md:pb-12">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+    <section className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 pt-5 sm:pt-10 md:pt-12 pb-4 sm:pb-8 md:pb-12">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6">
         {SHOWCASE_CATEGORIES.map((item, idx) => {
           const Icon = item.icon;
           return (
@@ -90,7 +90,7 @@ export default function CategoryShowcase() {
               <Link
                 href={item.href}
                 className={cn(
-                  "group relative flex h-full min-h-[250px] flex-col justify-between overflow-hidden rounded-3xl border p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-950/10 bg-white",
+                  "group relative flex h-full min-h-0 sm:min-h-[240px] flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border p-4 sm:p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-950/10 bg-white",
                   item.borderClass,
                 )}
               >
@@ -107,10 +107,10 @@ export default function CategoryShowcase() {
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/95 via-white/85 to-blue-50/75" />
 
                 <div className="relative z-10">
-                  <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center justify-between gap-2.5">
                     <span
                       className={cn(
-                        "inline-flex items-center rounded-full border px-3 py-1 text-[11px] font-semibold tracking-wide shadow-2xs",
+                        "inline-flex items-center rounded-full border px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-[11px] font-semibold tracking-wide shadow-2xs",
                         item.eyebrowClass,
                       )}
                     >
@@ -118,30 +118,30 @@ export default function CategoryShowcase() {
                     </span>
                     <div
                       className={cn(
-                        "flex h-11 w-11 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3",
+                        "flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3",
                         item.iconWrapClass,
                       )}
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </div>
                   </div>
 
-                  <h2 className="mt-5 font-display text-2xl sm:text-[28px] font-bold text-slate-900 tracking-tight">
+                  <h2 className="mt-3 sm:mt-5 font-display text-xl sm:text-[28px] font-bold text-slate-900 tracking-tight">
                     {item.title}
                   </h2>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed font-medium">
+                  <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed font-medium line-clamp-2 sm:line-clamp-none">
                     {item.description}
                   </p>
                 </div>
 
                 <div
                   className={cn(
-                    "relative z-10 mt-6 inline-flex items-center gap-1.5 text-sm font-bold",
+                    "relative z-10 mt-3 sm:mt-6 inline-flex items-center gap-1 text-xs sm:text-sm font-bold",
                     item.ctaClass,
                   )}
                 >
                   <span>{item.cta}</span>
-                  <LuArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <LuArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </div>
               </Link>
             </motion.div>

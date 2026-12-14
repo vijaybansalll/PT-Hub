@@ -61,16 +61,16 @@ export default function FilterBar({
   }, [products, normalizedQuery]);
 
   return (
-    <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-md p-3.5 sm:p-4 shadow-sm">
+    <section className="relative z-30 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-3 sm:py-6">
+      <div className="flex flex-col gap-2.5 sm:gap-4 md:flex-row md:items-center md:justify-between rounded-xl sm:rounded-2xl border border-slate-200/80 bg-white/90 backdrop-blur-md p-2.5 sm:p-4 shadow-sm">
         {/* Category selection pills (Mobile) */}
-        <div className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none w-full">
+        <div className="flex md:hidden items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none w-full">
           <Tabs
             value={selectedCategory}
             onValueChange={setSelectedCategory}
             className="w-full"
           >
-            <TabsList className="bg-slate-100 p-1 rounded-full border border-slate-200/70 flex gap-1 w-fit">
+            <TabsList className="bg-slate-100 p-0.5 rounded-full border border-slate-200/70 flex gap-0.5 w-fit">
               {categories.map((category) => {
                 const meta = getCategoryMeta(category);
                 const isActive = selectedCategory === category;
@@ -79,7 +79,7 @@ export default function FilterBar({
                     key={category}
                     value={category}
                     className={cn(
-                      "px-3.5 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer",
+                      "px-3 py-1 text-[11px] font-semibold rounded-full transition-all cursor-pointer",
                       isActive
                         ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
                         : "text-slate-600 hover:text-slate-900",
@@ -99,14 +99,14 @@ export default function FilterBar({
           onValueChange={(val) => setSearchQuery(val || " ")}
         >
           <div className="relative flex-1 max-w-md">
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 z-10">
-              <LuSearch className="h-4 w-4 text-blue-600" />
+            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 z-10">
+              <LuSearch className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-600" />
             </div>
             <ComboboxInput
               placeholder="Search dresses, jewellery, Chinese finds..."
               value={normalizedQuery === "" ? "" : searchQuery}
               onChange={(e) => setSearchQuery(e.target.value || " ")}
-              className="pl-10 pr-10 py-2.5 rounded-full h-10 text-sm bg-slate-50 border-slate-200 placeholder-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 w-full"
+              className="pl-9 pr-9 py-2 rounded-full h-9 sm:h-10 text-xs sm:text-sm bg-slate-50 border-slate-200 placeholder-slate-400 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 w-full"
               showTrigger={false}
               showClear={normalizedQuery !== ""}
             />
@@ -117,7 +117,7 @@ export default function FilterBar({
                     <ComboboxItem
                       key={product.id}
                       value={product.name}
-                      className="cursor-pointer text-slate-800 hover:bg-blue-50 rounded-lg mx-1"
+                      className="cursor-pointer text-slate-800 hover:bg-blue-50 rounded-lg mx-1 text-xs sm:text-sm"
                     >
                       {product.name}
                     </ComboboxItem>
@@ -137,10 +137,10 @@ export default function FilterBar({
         <div className="relative">
           <button
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-600 shadow-2xs hover:bg-blue-50/70 transition-all w-full md:w-auto justify-between cursor-pointer h-10"
+            className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-slate-600 shadow-2xs hover:bg-blue-50/70 transition-all w-full md:w-auto justify-between cursor-pointer h-9 sm:h-10"
           >
-            <span className="flex items-center gap-2">
-              <LuSlidersHorizontal className="h-4 w-4 text-blue-600" />
+            <span className="flex items-center gap-1.5 sm:gap-2">
+              <LuSlidersHorizontal className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-600" />
               Sort:{" "}
               <span className="text-slate-900 font-bold">
                 {sortLabels[sortBy] || "Featured"}
@@ -148,7 +148,7 @@ export default function FilterBar({
             </span>
             <LuChevronDown
               className={cn(
-                "h-4 w-4 text-slate-500 transition-transform duration-200",
+                "h-3.5 w-3.5 sm:h-4 sm:w-4 text-slate-500 transition-transform duration-200",
                 isDropdownOpen && "rotate-180",
               )}
             />

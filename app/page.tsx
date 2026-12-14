@@ -64,29 +64,29 @@ export default async function Home() {
         </>
       }
       promisesSlot={
-        <section className="mt-14 md:mt-20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <section className="mt-8 sm:mt-14 md:mt-20 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {BOUTIQUE_PROMISES.map((promise) => {
             const Icon = promise.icon;
             return (
               <div
                 key={promise.title}
                 className={cn(
-                  "rounded-2xl border p-5 transition-all hover:-translate-y-0.5 hover:shadow-md",
+                  "rounded-xl sm:rounded-2xl border p-3 sm:p-5 transition-all hover:-translate-y-0.5 hover:shadow-md",
                   promise.cardClass,
                 )}
               >
                 <div
                   className={cn(
-                    "flex h-10 w-10 items-center justify-center rounded-xl shadow-xs",
+                    "flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg sm:rounded-xl shadow-xs",
                     promise.iconClass,
                   )}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
-                <h3 className="mt-4 text-sm font-bold text-slate-900">
+                <h3 className="mt-2.5 sm:mt-4 text-xs sm:text-sm font-bold text-slate-900">
                   {promise.title}
                 </h3>
-                <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                <p className="mt-1 text-[11px] sm:text-xs text-slate-600 leading-relaxed">
                   {promise.description}
                 </p>
               </div>

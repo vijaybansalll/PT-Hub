@@ -13,7 +13,7 @@ export default function FloatingContact() {
   const demoWhatsAppNumber = process.env.CONTACT_WHATSAPP || "917889028597";
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-3 font-sans select-none">
+    <div className="fixed bottom-18 md:bottom-6 right-3 sm:right-6 z-45 flex flex-col items-end gap-2.5 sm:gap-3 font-sans select-none">
       {/* Expandable Menu Panel */}
       <AnimatePresence>
         {isOpen && (
@@ -22,7 +22,7 @@ export default function FloatingContact() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 15, scale: 0.96 }}
             transition={{ duration: 0.15 }}
-            className="flex flex-col gap-1 bg-white p-2.5 rounded-2xl border border-slate-200 shadow-2xl w-64 origin-bottom-right"
+            className="flex flex-col gap-1 bg-white p-2 sm:p-2.5 rounded-2xl border border-slate-200 shadow-2xl w-56 sm:w-64 origin-bottom-right"
           >
             <span className="text-[11px] uppercase tracking-wider font-bold text-slate-400 px-2 py-1">
               Contact Us
@@ -76,7 +76,7 @@ export default function FloatingContact() {
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Contact options"
         className={cn(
-          "flex h-12 w-12 items-center justify-center rounded-full text-white shadow-lg cursor-pointer transition-all duration-300 active:scale-95 border",
+          "flex h-10.5 w-10.5 sm:h-12 sm:w-12 items-center justify-center rounded-full text-white shadow-lg cursor-pointer transition-all duration-300 active:scale-95 border",
           isOpen
             ? "bg-slate-900 hover:bg-slate-800 border-slate-900 shadow-slate-900/20"
             : "bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 border-blue-500/30 shadow-blue-600/30 hover:scale-110",

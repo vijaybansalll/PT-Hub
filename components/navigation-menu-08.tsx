@@ -115,11 +115,11 @@ export default function NavigationMenuMobile() {
   const navItems = isAdmin ? [...baseItems, adminItem] : baseItems;
 
   return (
-    <div className="fixed bottom-3.5 inset-x-0 mx-auto w-[calc(100%-2rem)] max-w-sm z-30 md:hidden pointer-events-none">
+    <div className="fixed bottom-2.5 inset-x-0 mx-auto w-[calc(100%-1.5rem)] max-w-xs z-40 md:hidden pointer-events-none">
       <nav
         aria-label="Mobile Navigation"
         className={cn(
-          "relative flex items-center justify-between rounded-full bg-white/90 backdrop-blur-xl border border-blue-200/70 shadow-[0_10px_32px_rgba(37,99,235,0.14)] px-2 py-1.5 transition-all duration-300 ease-out",
+          "relative flex items-center justify-between rounded-full bg-white/92 backdrop-blur-xl border border-blue-200/70 shadow-[0_10px_28px_rgba(37,99,235,0.14)] px-1.5 py-1 transition-all duration-300 ease-out",
           !isVisible || hasOpenModal
             ? "translate-y-24 opacity-0 pointer-events-none"
             : "translate-y-0 opacity-100 pointer-events-auto",

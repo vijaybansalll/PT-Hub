@@ -164,7 +164,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
       />
 
       {/* Contextual Category Hero Header */}
-      <section className="relative overflow-hidden pt-10 pb-8 sm:pt-14 sm:pb-10 border-b border-blue-100/80">
+      <section className="relative overflow-hidden pt-5 pb-4 sm:pt-14 sm:pb-10 border-b border-blue-100/80">
         <div className="pointer-events-none absolute inset-0 -z-20">
           <Image
             src={backdropSrc}
@@ -177,15 +177,15 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         </div>
         <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/85 via-blue-50/80 to-slate-50/95 backdrop-blur-[2px]" />
 
-        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center justify-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3.5 py-1 text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs mb-3">
-            <LuSparkles className="h-3.5 w-3.5 text-blue-600" />
+        <div className="mx-auto max-w-3xl px-3.5 sm:px-6 lg:px-8 text-center flex flex-col items-center justify-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs mb-2 sm:mb-3">
+            <LuSparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-blue-600" />
             <span>{activeMeta.tagline}</span>
           </div>
-          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl sm:text-5xl font-bold tracking-tight text-slate-900">
             {activeMeta.label}
           </h1>
-          <p className="mt-2 max-w-xl text-sm md:text-base text-slate-600 mx-auto">
+          <p className="mt-1.5 sm:mt-2 max-w-xl text-xs sm:text-sm md:text-base text-slate-600 mx-auto">
             {activeMeta.description}
           </p>
         </div>
@@ -203,7 +203,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         products={initialProducts}
       />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 md:py-8 flex-grow w-full">
+      <main className="relative z-0 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-3 sm:py-5 md:py-8 flex-grow w-full">
         {filteredProducts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20 text-center rounded-3xl border border-dashed border-blue-200 bg-white/80 px-6">
             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 mb-4 border border-blue-200/70">
@@ -228,7 +228,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
             </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-y-4 sm:gap-y-8 gap-x-3.5 sm:gap-x-6 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
+          <div className="grid grid-cols-2 gap-y-3 sm:gap-y-8 gap-x-2.5 sm:gap-x-6 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8">
             {paginatedProducts.map((product) => (
               <ProductCard
                 key={product.id}

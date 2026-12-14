@@ -41,7 +41,7 @@ export default function RootLayout({
         "h-full antialiased",
       )}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 pb-16 md:pb-0 selection:bg-blue-100 selection:text-blue-950">
+      <body className="min-h-full flex flex-col overflow-x-hidden bg-slate-50 text-slate-900 pb-14 md:pb-0 selection:bg-blue-100 selection:text-blue-950">
         {children}
         <NavigationMenuMobile />
       </body>

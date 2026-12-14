@@ -12,10 +12,10 @@ export default function Logo({ className = "", showText = true }: LogoProps) {
   return (
     <Link href="/">
       <div className={cn("flex items-center gap-1 select-none", className)}>
-        <HiMiniShoppingBag className="size-6 md:size-8 text-blue-600" />
+        <HiMiniShoppingBag className="size-5.5 sm:size-6 md:size-8 text-blue-600" />
 
         {showText && (
-          <span className="font-bold tracking-tight text-xl md:text-2xl text-neutral-800 font-sans">
+          <span className="font-bold tracking-tight text-lg sm:text-xl md:text-2xl text-neutral-800 font-sans">
             pt<span className="text-neutral-800 font-light">Hub</span>
           </span>
         )}
