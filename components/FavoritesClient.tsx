@@ -88,11 +88,12 @@ export default function FavoritesClient({
               alt="Curated wishlist jewellery backdrop"
               fill
               priority
+              quality={70}
               sizes="100vw"
               className="object-cover object-center opacity-40"
             />
           </div>
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/88 via-blue-50/82 to-slate-50/95 backdrop-blur-[2px]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/88 via-blue-50/82 to-slate-50/95" />
 
           <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 text-center sm:text-left">
             <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs mb-2 sm:mb-3">

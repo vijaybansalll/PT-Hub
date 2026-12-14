@@ -12,6 +12,7 @@ import {
 import { Product } from "@/app/data";
 import { cn } from "@/app/utils/cn";
 import { getCategoryMeta } from "@/app/utils/categories";
+import { getVideoThumbnailUrl } from "@/app/utils/videoUrl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -29,6 +30,7 @@ function ProductCard({
   onSelect,
 }: ProductCardProps) {
   const categoryMeta = getCategoryMeta(product.category);
+  const thumbnailUrl = getVideoThumbnailUrl(product.video);
 
   return (
     <div
@@ -65,15 +67,26 @@ function ProductCard({
         />
       </Button>
 
-      {/* Media Preview Area (Horizontal Thumbnail on Mobile, Square on Desktop) */}
+      {/* Media Preview Area (Lightweight Poster Image in Grid, Video in Modal) */}
       <div className="relative shrink-0 w-28 h-28 sm:w-full sm:h-auto sm:aspect-square rounded-xl sm:rounded-2xl overflow-hidden bg-blue-50/50">
-        <video
-          src={`${product.video}#t=0.1`}
-          preload="metadata"
-          playsInline
-          muted
-          className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
-        />
+        {thumbnailUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={thumbnailUrl}
+            alt={product.name}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <video
+            src={`${product.video}#t=0.1`}
+            preload="none"
+            playsInline
+            muted
+            className="h-full w-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
         {/* Video Indicator & Desktop Hover Quick View */}

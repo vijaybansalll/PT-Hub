@@ -23,6 +23,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { Product } from "@/app/data";
 import { invalidateClientProductsCache } from "@/app/utils/products";
 import { invalidateClientSessionCache } from "@/app/utils/clientAuth";
+import { getVideoThumbnailUrl } from "@/app/utils/videoUrl";
 import Logo from "@/components/Logo";
 import StatCard from "@/components/StatCard";
 import FormInput from "@/components/FormInput";
@@ -716,13 +717,24 @@ export default function DashboardPage() {
                           <div className="flex items-center gap-3">
                             {/* Video Thumbnail */}
                             <div className="relative w-12 h-12 shrink-0 overflow-hidden rounded bg-neutral-950 border border-neutral-200/20 flex items-center justify-center">
-                              <video
-                                src={`${product.video}#t=0.1`}
-                                preload="metadata"
-                                playsInline
-                                muted
-                                className="h-full w-full object-cover opacity-90"
-                              />
+                              {getVideoThumbnailUrl(product.video) ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={getVideoThumbnailUrl(product.video)!}
+                                  alt={product.name}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="h-full w-full object-cover opacity-90"
+                                />
+                              ) : (
+                                <video
+                                  src={`${product.video}#t=0.1`}
+                                  preload="none"
+                                  playsInline
+                                  muted
+                                  className="h-full w-full object-cover opacity-90"
+                                />
+                              )}
                               <div className="absolute inset-0 bg-black/10 flex items-center justify-center">
                                 <div className="flex h-4.5 w-4.5 items-center justify-center rounded-full bg-white/95 shadow-sm">
                                   <svg
@@ -821,13 +833,24 @@ export default function DashboardPage() {
                     <div className="flex gap-2.5">
                       {/* Left side: Thumbnail */}
                       <div className="relative w-16 h-16 shrink-0 overflow-hidden rounded bg-neutral-950 border border-neutral-200/20 flex items-center justify-center">
-                        <video
-                          src={`${product.video}#t=0.1`}
-                          preload="metadata"
-                          playsInline
-                          muted
-                          className="h-full w-full object-cover opacity-90"
-                        />
+                        {getVideoThumbnailUrl(product.video) ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={getVideoThumbnailUrl(product.video)!}
+                            alt={product.name}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover opacity-90"
+                          />
+                        ) : (
+                          <video
+                            src={`${product.video}#t=0.1`}
+                            preload="none"
+                            playsInline
+                            muted
+                            className="h-full w-full object-cover opacity-90"
+                          />
+                        )}
                         {/* Tiny play indicator */}
                         <div className="absolute inset-0 bg-black/10 flex items-center justify-center">
                           <div className="flex h-5 w-5 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur-xs">

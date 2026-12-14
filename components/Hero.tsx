@@ -18,11 +18,12 @@ export default function Hero({
       {/* Full-Bleed Sharp Background Video */}
       <video
         src="/hero-section.mp4"
+        poster="/assets/images/bg-hero.jpg"
         autoPlay
         loop
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
       />

@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { Product } from "@/app/data";
 import { connectDB } from "@/app/utils/db";
 import { ProductModel } from "@/app/models/Product";
@@ -44,15 +45,26 @@ export async function fetchAllProductsFromDB(): Promise<Product[]> {
   return docs.map(serializeProduct);
 }
 
+const getCachedProducts = unstable_cache(
+  async () => {
+    try {
+      return await fetchAllProductsFromDB();
+    } catch (error) {
+      console.error("Error retrieving products from MongoDB:", error);
+      return [] as Product[];
+    }
+  },
+  ["products-catalog"],
+  {
+    tags: ["products"],
+    revalidate: 3600,
+  },
+);
+
 /**
- * Per-request deduplicated product catalog loader for Server Components.
- * Always reflects real-time additions, edits, and deletions in MongoDB.
+ * Per-request deduplicated + cross-request cached product catalog loader.
+ * Immediately invalidated on create/update/delete via `revalidateTag("products", { expire: 0 })`.
  */
 export const getProductsServer = cache(async (): Promise<Product[]> => {
-  try {
-    return await fetchAllProductsFromDB();
-  } catch (error) {
-    console.error("Error retrieving products from MongoDB:", error);
-    return [];
-  }
+  return getCachedProducts();
 });

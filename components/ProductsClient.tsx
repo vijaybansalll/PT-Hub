@@ -51,7 +51,7 @@ const SORT_LABELS: Record<string, string> = {
   reviews: "Most Reviewed",
 };
 
-const ITEMS_PER_PAGE = 36;
+const ITEMS_PER_PAGE = 16;
 
 interface ProductsClientProps {
   initialProducts: Product[];
@@ -171,11 +171,12 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
             alt={activeMeta.label}
             fill
             priority
+            quality={70}
             sizes="100vw"
             className="object-cover object-center opacity-45"
           />
         </div>
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/85 via-blue-50/80 to-slate-50/95 backdrop-blur-[2px]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/85 via-blue-50/80 to-slate-50/95" />
 
         <div className="mx-auto max-w-3xl px-3.5 sm:px-6 lg:px-8 text-center flex flex-col items-center justify-center">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs mb-2 sm:mb-3">

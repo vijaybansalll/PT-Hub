@@ -18,6 +18,10 @@ import {
 import { Product } from "@/app/data";
 import { cn } from "@/app/utils/cn";
 import { getCategoryMeta } from "@/app/utils/categories";
+import {
+  getOptimizedVideoUrl,
+  getVideoThumbnailUrl,
+} from "@/app/utils/videoUrl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -98,7 +102,8 @@ export default function ProductModal({
                   <video
                     key={product.id}
                     ref={videoRef}
-                    src={product.video}
+                    src={getOptimizedVideoUrl(product.video)}
+                    poster={getVideoThumbnailUrl(product.video) ?? undefined}
                     autoPlay
                     loop
                     muted={isVideoMuted}

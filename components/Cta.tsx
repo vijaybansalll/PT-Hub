@@ -25,12 +25,13 @@ export default function Cta({
           src="/assets/images/bg-hero.jpg"
           alt="PT Hub curated boutique concierge"
           fill
+          quality={70}
           sizes="(max-width: 1024px) 100vw, 1024px"
           className="object-cover object-center"
         />
 
         {/* Deep Professional Blue Overlay */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-900/88 via-blue-950/84 to-indigo-950/88 backdrop-blur-[1px]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-900/88 via-blue-950/84 to-indigo-950/88" />
 
         <div className="relative z-10 flex flex-col items-center">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-100 border border-white/20">

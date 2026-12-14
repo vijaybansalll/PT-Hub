@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { LuStar, LuMessageSquare } from "react-icons/lu";
 
 interface Testimonial {
@@ -88,18 +87,7 @@ export default function Testimonials() {
   const doubleRow1 = [...TESTIMONIALS, ...TESTIMONIALS];
 
   return (
-    <section className="relative w-full py-7 sm:py-12 md:py-16 border-t border-slate-200/80 overflow-hidden font-sans">
-      {/* Contextual Background Photo */}
-      <div className="pointer-events-none absolute inset-0 -z-20">
-        <Image
-          src="/assets/images/bg-dresses.jpg"
-          alt="Boutique studio backdrop"
-          fill
-          sizes="100vw"
-          className="object-cover object-center opacity-25"
-        />
-      </div>
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-slate-50/92 via-blue-50/88 to-slate-50/95 backdrop-blur-[2px]" />
+    <section className="relative w-full py-7 sm:py-12 md:py-16 bg-gradient-to-b from-slate-50 via-blue-50/55 to-slate-50 border-t border-slate-200/80 overflow-hidden font-sans">
 
       <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 mb-4 sm:mb-6 md:mb-10 text-center sm:text-left">
         <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs">
@@ -140,7 +128,7 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
     .slice(0, 2);
 
   return (
-    <div className="w-[260px] sm:w-[375px] shrink-0 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 bg-white/95 shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-950/5 hover:border-blue-300 transition-all duration-300 backdrop-blur-sm">
+    <div className="w-[260px] sm:w-[375px] shrink-0 p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border border-slate-200/80 bg-white shadow-sm flex flex-col justify-between hover:shadow-lg hover:shadow-blue-950/5 hover:border-blue-300 transition-all duration-300">
       <div>
         {/* Stars and Bought Tag */}
         <div className="flex items-center justify-between mb-2.5 sm:mb-4 gap-2">
