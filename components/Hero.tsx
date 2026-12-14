@@ -13,7 +13,7 @@ export default function Hero({
   return (
     <section
       id="hero-section"
-      className="relative overflow-hidden bg-slate-950 min-h-[440px] sm:min-h-[540px] lg:min-h-[620px] flex items-end md:items-center pt-20 pb-8 sm:pt-28 sm:pb-14"
+      className="relative overflow-hidden bg-slate-950 min-h-[100svh] flex items-end md:items-center pt-20 pb-20 sm:pt-28 sm:pb-24 md:pb-14"
     >
       {/* Full-Bleed Sharp Background Video */}
       <video
