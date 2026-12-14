@@ -111,6 +111,7 @@ export default function DashboardPage() {
   const [formIsNew, setFormIsNew] = useState(false);
   const [formIsPopular, setFormIsPopular] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [descriptionError, setDescriptionError] = useState(false);
 
@@ -137,8 +138,10 @@ export default function DashboardPage() {
   }, [router]);
 
   // Fetch all products
-  async function fetchProducts() {
-    setIsLoading(true);
+  async function fetchProducts(silent = false) {
+    if (!silent) {
+      setIsLoading(true);
+    }
     try {
       const res = await fetch("/api/products", { cache: "no-store" });
       if (res.ok) {
@@ -151,7 +154,9 @@ export default function DashboardPage() {
       toast.error("Error loading products.");
       console.error(err);
     } finally {
-      setIsLoading(false);
+      if (!silent) {
+        setIsLoading(false);
+      }
     }
   }
 
@@ -272,7 +277,8 @@ export default function DashboardPage() {
           { id: toastId },
         );
         setIsFormModalOpen(false);
-        fetchProducts(); // Refresh list
+        await fetchProducts(true);
+        router.refresh();
       } else {
         toast.error(data.error || "Operation failed", { id: toastId });
       }
@@ -284,11 +290,13 @@ export default function DashboardPage() {
 
   // Delete product
   const handleDeleteConfirm = async () => {
-    if (!productToDelete) return;
+    if (!productToDelete || isDeleting) return;
 
+    const targetId = productToDelete.id;
+    setIsDeleting(true);
     const toastId = toast.loading("Deleting product...");
     try {
-      const res = await fetch(`/api/products/${productToDelete.id}`, {
+      const res = await fetch(`/api/products/${encodeURIComponent(targetId)}`, {
         method: "DELETE",
       });
 
@@ -296,16 +304,20 @@ export default function DashboardPage() {
 
       if (res.ok) {
         invalidateClientProductsCache();
-        toast.success("Product deleted successfully!", { id: toastId });
+        setProducts((prev) => prev.filter((p) => p.id !== targetId));
         setIsDeleteModalOpen(false);
         setProductToDelete(null);
-        fetchProducts(); // Refresh list
+        toast.success("Product deleted successfully!", { id: toastId });
+        router.refresh();
+        await fetchProducts(true);
       } else {
         toast.error(data.error || "Deletion failed.", { id: toastId });
       }
     } catch (err) {
       toast.error("Connection failed.", { id: toastId });
       console.error(err);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -1080,9 +1092,10 @@ export default function DashboardPage() {
             </button>
             <button
               type="button"
+              disabled={isDeleting}
               onClick={handleDeleteConfirm}
-              className="w-full sm:w-auto inline-flex items-center justify-center rounded-md text-xs font-semibold bg-red-600 hover:bg-red-50 text-white h-8 px-4 transition-colors cursor-pointer shadow-sm">
-              Delete
+              className="w-full sm:w-auto inline-flex items-center justify-center rounded-md text-xs font-semibold bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white h-8 px-4 transition-colors cursor-pointer shadow-sm">
+              {isDeleting ? "Deleting..." : "Delete"}
             </button>
           </DialogFooter>
         </DialogContent>

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import mongoose from "mongoose";
 import { z } from "zod";
 import { connectDB } from "@/app/utils/db";
 import { ProductModel } from "@/app/models/Product";
@@ -24,9 +25,16 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
+function buildProductLookupFilter(id: string) {
+  if (mongoose.Types.ObjectId.isValid(id)) {
+    return { $or: [{ id }, { _id: id }] };
+  }
+  return { id };
+}
+
 function revalidateCatalog(): void {
-  revalidateTag("products", "max");
-  revalidatePath("/");
+  revalidateTag("products", { expire: 0 });
+  revalidatePath("/", "layout");
   revalidatePath("/products");
   revalidatePath("/favorites");
 }
@@ -58,7 +66,7 @@ export async function PUT(
     await connectDB();
 
     const updated = await ProductModel.findOneAndUpdate(
-      { id },
+      buildProductLookupFilter(id),
       { $set: parsed.data },
       { new: true, runValidators: true },
     ).lean();
@@ -94,7 +102,9 @@ export async function DELETE(
 
     await connectDB();
 
-    const deleted = await ProductModel.findOneAndDelete({ id }).lean();
+    const deleted = await ProductModel.findOneAndDelete(
+      buildProductLookupFilter(id),
+    ).lean();
     if (!deleted) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }

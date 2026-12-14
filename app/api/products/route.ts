@@ -28,7 +28,7 @@ export async function GET() {
     const formattedProducts = await fetchAllProductsFromDB();
     return NextResponse.json(formattedProducts, {
       headers: {
-        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        "Cache-Control": "no-store, must-revalidate",
       },
     });
   } catch (error: unknown) {
@@ -65,8 +65,8 @@ export async function POST(request: Request) {
       ...parsed.data,
     });
 
-    revalidateTag("products", "max");
-    revalidatePath("/");
+    revalidateTag("products", { expire: 0 });
+    revalidatePath("/", "layout");
     revalidatePath("/products");
     revalidatePath("/favorites");
 

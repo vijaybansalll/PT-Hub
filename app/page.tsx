@@ -8,7 +8,7 @@ import Cta from "@/components/Cta";
 import Footer from "@/components/Footer";
 import { getProductsServer } from "@/app/utils/productsServer";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const products = await getProductsServer();
