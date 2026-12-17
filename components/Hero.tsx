@@ -13,7 +13,7 @@ export default function Hero({
   return (
     <section
       id="hero-section"
-      className="relative overflow-hidden bg-slate-950 min-h-[100svh] flex items-end md:items-center pt-20 pb-20 sm:pt-28 sm:pb-24 md:pb-14"
+      className="relative overflow-hidden bg-slate-950 min-h-[100svh] flex items-center pt-20 pb-20 sm:pt-28 sm:pb-24 md:pb-14"
     >
       {/* Full-Bleed Sharp Background Video */}
       <video
@@ -31,16 +31,16 @@ export default function Hero({
       {/* Subtle Top Edge Scrim for Transparent Navbar Legibility */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-slate-950/65 to-transparent" />
 
-      {/* Directional Scrim: Bottom-Up on Mobile, Left-to-Right on Desktop (Keeps Video Clear) */}
-      <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-slate-950/85 via-slate-950/30 to-transparent md:bg-gradient-to-r md:from-slate-950/80 md:via-slate-950/35 md:to-transparent" />
+      {/* Even, subtle tint keeps the centered copy readable without a visible hotspot */}
+      <div className="pointer-events-none absolute inset-0 z-10 bg-slate-950/35" />
 
       <div className="relative z-20 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-xl text-left">
+        <div className="mx-auto max-w-xl text-center">
           <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08] drop-shadow-[0_2px_12px_rgba(2,6,23,0.6)]">
             {title}
           </h1>
 
-          <p className="mt-3 sm:mt-4 max-w-md text-xs sm:text-base md:text-lg text-slate-100/95 leading-relaxed drop-shadow-[0_1px_8px_rgba(2,6,23,0.55)]">
+          <p className="mx-auto mt-3 sm:mt-4 max-w-md text-xs sm:text-base md:text-lg text-slate-100/95 leading-relaxed drop-shadow-[0_1px_8px_rgba(2,6,23,0.55)]">
             {description}
           </p>
 
