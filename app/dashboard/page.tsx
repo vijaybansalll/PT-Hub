@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 
 import {
@@ -17,6 +17,8 @@ import {
   LuUser,
   LuSlidersHorizontal,
   LuIndianRupee,
+  LuDownload,
+  LuUpload,
 } from "react-icons/lu";
 import { toast } from "sonner";
 import { Toaster } from "@/components/ui/sonner";
@@ -24,6 +26,7 @@ import { Product } from "@/app/data";
 import { invalidateClientProductsCache } from "@/app/utils/products";
 import { invalidateClientSessionCache } from "@/app/utils/clientAuth";
 import { getVideoThumbnailUrl } from "@/app/utils/videoUrl";
+import { downloadProductsCsv, parseProductsCsv } from "@/app/utils/csv";
 import Logo from "@/components/Logo";
 import StatCard from "@/components/StatCard";
 import FormInput from "@/components/FormInput";
@@ -113,8 +116,10 @@ export default function DashboardPage() {
   const [formIsPopular, setFormIsPopular] = useState(false);
   const [isUploadingVideo, setIsUploadingVideo] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isImportingCsv, setIsImportingCsv] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [descriptionError, setDescriptionError] = useState(false);
+  const csvInputRef = useRef<HTMLInputElement>(null);
 
   // Verify authentication on mount
   useEffect(() => {
@@ -319,6 +324,88 @@ export default function DashboardPage() {
       console.error(err);
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  // Export current catalog to CSV
+  const handleExportCsv = () => {
+    if (products.length === 0) {
+      toast.error("No products available to export.");
+      return;
+    }
+    try {
+      downloadProductsCsv(products);
+      toast.success(`Exported ${products.length} products to CSV.`);
+    } catch (err) {
+      console.error("CSV export failed:", err);
+      toast.error("Failed to export CSV file.");
+    }
+  };
+
+  // Import products from uploaded CSV file
+  const handleImportCsvChange = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (!file.name.toLowerCase().endsWith(".csv") && file.type !== "text/csv") {
+      toast.error("Please select a valid .csv file.");
+      return;
+    }
+
+    setIsImportingCsv(true);
+    const toastId = toast.loading("Reading and validating CSV...");
+
+    try {
+      const text = await file.text();
+      const { rows, errors } = parseProductsCsv(text);
+
+      if (rows.length === 0) {
+        toast.error(errors[0] || "No valid products found in CSV file.", {
+          id: toastId,
+          duration: 6000,
+        });
+        return;
+      }
+
+      toast.loading(`Importing ${rows.length} products...`, { id: toastId });
+
+      const res = await fetch("/api/products/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ products: rows }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "CSV import failed.", {
+          id: toastId,
+          duration: 6000,
+        });
+        return;
+      }
+
+      invalidateClientProductsCache();
+      await fetchProducts(true);
+      router.refresh();
+
+      const summary = `Imported ${data.total} products (${data.createdCount} added, ${data.updatedCount} updated)`;
+      if (errors.length > 0) {
+        toast.warning(`${summary}. Skipped ${errors.length} invalid issue(s).`, {
+          id: toastId,
+          duration: 7000,
+          description: errors.slice(0, 2).join(" "),
+        });
+      } else {
+        toast.success(summary, { id: toastId });
+      }
+    } catch (err) {
+      console.error("CSV import error:", err);
+      toast.error("Failed to import CSV file.", { id: toastId });
+    } finally {
+      setIsImportingCsv(false);
     }
   };
 
@@ -540,12 +627,40 @@ export default function DashboardPage() {
               and categories.
             </p>
           </div>
-          <Button
-            onClick={handleOpenAddModal}
-            className="inline-flex items-center justify-center rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm hover:bg-blue-500 h-8.5 sm:h-9 px-3.5 sm:px-4 py-2 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer">
-            <LuPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
-            <span>Add New Product</span>
-          </Button>
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <input
+              ref={csvInputRef}
+              type="file"
+              accept=".csv,text/csv"
+              onChange={handleImportCsvChange}
+              className="hidden"
+              aria-label="Import products CSV file"
+            />
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isImportingCsv}
+              onClick={() => csvInputRef.current?.click()}
+              className="inline-flex items-center justify-center rounded-lg text-xs sm:text-sm font-semibold border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 h-8.5 sm:h-9 px-3 sm:px-3.5 transition-all cursor-pointer disabled:opacity-50">
+              <LuUpload className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" />
+              <span>{isImportingCsv ? "Importing..." : "Import CSV"}</span>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={products.length === 0 || isLoading}
+              onClick={handleExportCsv}
+              className="inline-flex items-center justify-center rounded-lg text-xs sm:text-sm font-semibold border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 hover:text-neutral-900 h-8.5 sm:h-9 px-3 sm:px-3.5 transition-all cursor-pointer disabled:opacity-50">
+              <LuDownload className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5" />
+              <span>Export CSV</span>
+            </Button>
+            <Button
+              onClick={handleOpenAddModal}
+              className="inline-flex items-center justify-center rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white shadow-sm hover:bg-blue-500 h-8.5 sm:h-9 px-3.5 sm:px-4 py-2 transition-all hover:scale-[1.01] active:scale-[0.99] cursor-pointer">
+              <LuPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
+              <span>Add New Product</span>
+            </Button>
+          </div>
         </div>
 
         {/* Statistical Cards Panel */}
