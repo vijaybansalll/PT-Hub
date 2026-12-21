@@ -9,4 +9,6 @@ export interface Product {
   description: string;
   isNew?: boolean;
   isPopular?: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }

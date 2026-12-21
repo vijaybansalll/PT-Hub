@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { Product } from "@/app/data";
 import { getProducts } from "@/app/utils/products";
@@ -7,6 +7,11 @@ const FAVORITES_STORAGE_KEY = "aura-favorites";
 
 export function useFavorites(knownProducts?: Product[]) {
   const [favorites, setFavorites] = useState<string[]>([]);
+  const favoritesRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    favoritesRef.current = favorites;
+  }, [favorites]);
 
   useEffect(() => {
     const savedFavs = localStorage.getItem(FAVORITES_STORAGE_KEY);
@@ -18,6 +23,7 @@ export function useFavorites(knownProducts?: Product[]) {
 
       const filterValid = (productsList: Product[]) => {
         if (productsList.length === 0) {
+          favoritesRef.current = parsed;
           setFavorites(parsed);
           return;
         }
@@ -25,6 +31,7 @@ export function useFavorites(knownProducts?: Product[]) {
         const validFavs = parsed.filter(
           (id): id is string => typeof id === "string" && validIds.has(id),
         );
+        favoritesRef.current = validFavs;
         setFavorites(validFavs);
         localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(validFavs));
       };
@@ -34,7 +41,10 @@ export function useFavorites(knownProducts?: Product[]) {
       } else {
         getProducts()
           .then(filterValid)
-          .catch(() => setFavorites(parsed));
+          .catch(() => {
+            favoritesRef.current = parsed;
+            setFavorites(parsed);
+          });
       }
     } catch (e) {
       console.error("Error loading favorites", e);
@@ -49,25 +59,36 @@ export function useFavorites(knownProducts?: Product[]) {
         e.stopPropagation();
       }
 
-      setFavorites((prev) => {
-        const exists = prev.includes(productId);
-        const updated = exists
-          ? prev.filter((id) => id !== productId)
-          : [...prev, productId];
+      const current = favoritesRef.current;
+      const exists = current.includes(productId);
+      const updated = exists
+        ? current.filter((id) => id !== productId)
+        : [...current, productId];
 
-        localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(updated));
+      favoritesRef.current = updated;
+      setFavorites(updated);
+      localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(updated));
 
-        if (exists) {
-          toast("Removed from Favourites", { icon: "💔" });
-        } else {
-          toast.success("Added to Favourites!", { icon: "💖" });
-        }
-
-        return updated;
-      });
+      if (exists) {
+        toast("Removed from Favourites", {
+          id: `fav-${productId}`,
+          icon: "💔",
+        });
+      } else {
+        toast.success("Added to Favourites!", {
+          id: `fav-${productId}`,
+          icon: "💖",
+        });
+      }
     },
     [],
   );
 
-  return { favorites, favoriteSet, setFavorites, toggleFavorite };
+  const clearFavorites = useCallback(() => {
+    favoritesRef.current = [];
+    setFavorites([]);
+    localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify([]));
+  }, []);
+
+  return { favorites, favoriteSet, setFavorites, toggleFavorite, clearFavorites };
 }

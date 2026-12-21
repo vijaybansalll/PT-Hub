@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LuArrowRight } from "react-icons/lu";
+import { LuArrowRight, LuChevronDown } from "react-icons/lu";
 
 interface HeroProps {
   title?: string;
@@ -55,6 +55,18 @@ export default function Hero({
           </div>
         </div>
       </div>
+
+      {/* Subtle Scroll Cue */}
+      <a
+        href="#storefront-main"
+        aria-label="Scroll to collections"
+        className="absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 inline-flex flex-col items-center gap-1 text-white/80 hover:text-white transition-colors"
+      >
+        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] drop-shadow">
+          Explore
+        </span>
+        <LuChevronDown className="h-4 w-4 animate-bounce" />
+      </a>
     </section>
   );
 }

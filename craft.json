@@ -9,7 +9,7 @@
   "status": "ready",
   "note": "Ready: `npm run build --if-present` passed · no tests ran.",
   "created_ms": 1797243265279,
-  "updated_ms": 1797851149626,
+  "updated_ms": 1797853652364,
   "checks": [
     {
       "round": 1,
@@ -447,6 +447,139 @@
       "note": "No tests ran: package.json has no `test` script to run.",
       "artifacts": [],
       "at_ms": 1797851149602
+    },
+    {
+      "round": 24,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "`npm run build --if-present` passed.",
+      "artifacts": [],
+      "at_ms": 1797851502772
+    },
+    {
+      "round": 24,
+      "check": "own-tests",
+      "passed": true,
+      "skipped": true,
+      "similarity": null,
+      "note": "No tests ran: package.json has no `test` script to run.",
+      "artifacts": [],
+      "at_ms": 1797851502781
+    },
+    {
+      "round": 25,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "`npm run build --if-present` passed.",
+      "artifacts": [],
+      "at_ms": 1797851730609
+    },
+    {
+      "round": 25,
+      "check": "own-tests",
+      "passed": true,
+      "skipped": true,
+      "similarity": null,
+      "note": "No tests ran: package.json has no `test` script to run.",
+      "artifacts": [],
+      "at_ms": 1797851730616
+    },
+    {
+      "round": 26,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "`npm run build --if-present` passed.",
+      "artifacts": [],
+      "at_ms": 1797851912221
+    },
+    {
+      "round": 26,
+      "check": "own-tests",
+      "passed": true,
+      "skipped": true,
+      "similarity": null,
+      "note": "No tests ran: package.json has no `test` script to run.",
+      "artifacts": [],
+      "at_ms": 1797851912232
+    },
+    {
+      "round": 27,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "`npm run build --if-present` passed.",
+      "artifacts": [],
+      "at_ms": 1797852508864
+    },
+    {
+      "round": 27,
+      "check": "own-tests",
+      "passed": true,
+      "skipped": true,
+      "similarity": null,
+      "note": "No tests ran: package.json has no `test` script to run.",
+      "artifacts": [],
+      "at_ms": 1797852508871
+    },
+    {
+      "round": 28,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "`npm run build --if-present` passed.",
+      "artifacts": [],
+      "at_ms": 1797852990843
+    },
+    {
+      "round": 28,
+      "check": "own-tests",
+      "passed": true,
+      "skipped": true,
+      "similarity": null,
+      "note": "No tests ran: package.json has no `test` script to run.",
+      "artifacts": [],
+      "at_ms": 1797852990848
+    },
+    {
+      "round": 29,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "`npm run build --if-present` passed.",
+      "artifacts": [],
+      "at_ms": 1797853400223
+    },
+    {
+      "round": 29,
+      "check": "own-tests",
+      "passed": true,
+      "skipped": true,
+      "similarity": null,
+      "note": "No tests ran: package.json has no `test` script to run.",
+      "artifacts": [],
+      "at_ms": 1797853400231
+    },
+    {
+      "round": 30,
+      "check": "build",
+      "passed": true,
+      "similarity": null,
+      "note": "`npm run build --if-present` passed.",
+      "artifacts": [],
+      "at_ms": 1797853652336
+    },
+    {
+      "round": 30,
+      "check": "own-tests",
+      "passed": true,
+      "skipped": true,
+      "similarity": null,
+      "note": "No tests ran: package.json has no `test` script to run.",
+      "artifacts": [],
+      "at_ms": 1797853652344
     }
   ],
   "agent_session": "e3321785-2338-41be-89ae-44d155e1a1d4",
@@ -454,7 +587,7 @@
   "agent_session_deep": false,
   "capture_deep": false,
   "allowed_actions": [],
-  "last_reply": "ESLint passed with zero errors; waiting for the production build to complete.\nI removed the Sample CSV button from the admin dashboard and deleted the dummy sample CSV file, while keeping your regular Import CSV and Export CSV options intact. Both the linter and the production build passed with zero errors.",
+  "last_reply": "Moved the notification container to a single root instance and fixed the favorites toggle so it only fires one notification per action; verifying lint and the production build now.\nI fixed the duplicate notifications by moving the notification handler to a single shared location at the root of the app (removing six duplicate copies across individual pages) and by moving favorite alerts out of the state updater so React doesn't trigger them twice. I also added a dedicated clear-wishlist action so clearing saved items shows a single confirmation instead of one alert per item. Lint and the production build both passed cleanly, though live browser interactions could not be tested directly in this environment.",
   "asset_budget_usd": 5.0,
   "generate_assets": false,
   "app_in_root": true,

@@ -75,16 +75,20 @@ export default function VideoUploadInput({
         cloudName,
         apiKey,
         folder,
+        format,
         transformation,
       } = await signResponse.json();
 
-      // 3. Post optimized video directly to Cloudinary (incoming transformation compresses before DB URL is saved)
+      // 3. Post optimized video directly to Cloudinary (transcodes to compact WebM before DB URL is saved)
       const cloudinaryFormData = new FormData();
       cloudinaryFormData.append("file", fileToUpload);
       cloudinaryFormData.append("api_key", apiKey);
       cloudinaryFormData.append("timestamp", timestamp.toString());
       cloudinaryFormData.append("signature", signature);
       cloudinaryFormData.append("folder", folder);
+      if (format) {
+        cloudinaryFormData.append("format", format);
+      }
       if (transformation) {
         cloudinaryFormData.append("transformation", transformation);
       }
@@ -229,7 +233,7 @@ export default function VideoUploadInput({
                         <span className="text-blue-600 underline">browse</span>
                       </span>
                       <span className="text-[10px] text-neutral-400">
-                        Auto-optimized to lightweight 720p • Max 50MB (MP4, WEBM, MOV)
+                        Auto-converted to compact WebM (540p) • Max 50MB (MP4, WEBM, MOV)
                       </span>
                     </>
                   )}

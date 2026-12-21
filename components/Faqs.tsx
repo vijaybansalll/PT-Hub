@@ -72,8 +72,19 @@ export default function Faqs() {
         {FAQ_QUESTIONS.map((item) => {
           const isOpen = openId === item.id;
           return (
-            <div key={item.id} className="transition-colors duration-200">
+            <div
+              key={item.id}
+              className={cn(
+                "transition-colors duration-200 border-l-2",
+                isOpen
+                  ? "border-l-blue-600 bg-blue-50/25"
+                  : "border-l-transparent",
+              )}
+            >
               <button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls={`faq-panel-${item.id}`}
                 onClick={() => toggleQuestion(item.id)}
                 className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4.5 text-left text-xs sm:text-base font-bold text-slate-900 hover:text-blue-600 focus:outline-none transition-colors cursor-pointer"
               >
@@ -87,6 +98,8 @@ export default function Faqs() {
               </button>
 
               <motion.div
+                id={`faq-panel-${item.id}`}
+                role="region"
                 initial={false}
                 animate={{
                   height: isOpen ? "auto" : 0,

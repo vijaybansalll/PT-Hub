@@ -5,7 +5,10 @@ import { z } from "zod";
 import { connectDB } from "@/app/utils/db";
 import { ProductModel } from "@/app/models/Product";
 import { checkSession } from "@/app/utils/auth";
-import { deleteCloudinaryVideo } from "@/app/utils/cloudinary";
+import {
+  deleteCloudinaryVideo,
+  type CloudinaryDeleteResult,
+} from "@/app/utils/cloudinary";
 import { serializeProduct } from "@/app/utils/productsServer";
 
 type Params = Promise<{ id: string }>;
@@ -40,6 +43,37 @@ function revalidateCatalog(): void {
   revalidatePath("/favorites");
 }
 
+// GET /api/products/[id] - Get a single product
+export async function GET(
+  _request: Request,
+  segmentData: { params: Params },
+) {
+  try {
+    const { id } = await segmentData.params;
+    await connectDB();
+
+    const product = await ProductModel.findOne(
+      buildProductLookupFilter(id),
+    ).lean();
+
+    if (!product) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    return NextResponse.json(serializeProduct(product), {
+      headers: {
+        "Cache-Control": "no-store, must-revalidate",
+      },
+    });
+  } catch (error: unknown) {
+    console.error("GET /api/products/[id] error:", error);
+    return NextResponse.json(
+      { error: getErrorMessage(error, "Failed to fetch product") },
+      { status: 500 },
+    );
+  }
+}
+
 // PUT /api/products/[id] - Update a product (Protected)
 export async function PUT(
   request: Request,
@@ -66,14 +100,28 @@ export async function PUT(
 
     await connectDB();
 
+    const filter = buildProductLookupFilter(id);
+    const existing = await ProductModel.findOne(filter).lean();
+    if (!existing) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
     const updated = await ProductModel.findOneAndUpdate(
-      buildProductLookupFilter(id),
+      filter,
       { $set: parsed.data },
       { new: true, runValidators: true },
     ).lean();
 
     if (!updated) {
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
+    // If the video URL was replaced, remove the old Cloudinary asset when unused
+    if (existing.video && existing.video !== parsed.data.video) {
+      const stillInUse = await ProductModel.exists({ video: existing.video });
+      if (!stillInUse) {
+        await deleteCloudinaryVideo(existing.video);
+      }
     }
 
     revalidateCatalog();
@@ -110,16 +158,29 @@ export async function DELETE(
       return NextResponse.json({ error: "Product not found" }, { status: 404 });
     }
 
+    let cloudinaryResult: CloudinaryDeleteResult = {
+      deleted: false,
+      status: "skipped",
+    };
+
     if (deleted.video) {
       const stillInUse = await ProductModel.exists({ video: deleted.video });
       if (!stillInUse) {
-        await deleteCloudinaryVideo(deleted.video);
+        cloudinaryResult = await deleteCloudinaryVideo(deleted.video);
       }
     }
 
     revalidateCatalog();
 
-    return NextResponse.json({ message: "Product deleted successfully", id });
+    return NextResponse.json({
+      message: "Product deleted successfully",
+      id,
+      cloudinaryDeleted: cloudinaryResult.deleted,
+      cloudinaryStatus: cloudinaryResult.status,
+      ...(cloudinaryResult.error
+        ? { cloudinaryError: cloudinaryResult.error }
+        : {}),
+    });
   } catch (error: unknown) {
     console.error("DELETE /api/products/[id] error:", error);
     return NextResponse.json(

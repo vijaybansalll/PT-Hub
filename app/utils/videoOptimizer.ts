@@ -8,11 +8,12 @@ export interface VideoOptimizationResult {
   height: number;
 }
 
-const TARGET_MAX_WIDTH = 720;
-const TARGET_MAX_HEIGHT = 1280;
-const TARGET_VIDEO_BITRATE = 900_000; // ~900 kbps lightweight web stream
-const TARGET_AUDIO_BITRATE = 64_000;
-const SKIP_CLIENT_SIZE_BYTES = 2 * 1024 * 1024; // Already lightweight (< 2MB)
+const TARGET_MAX_WIDTH = 540;
+const TARGET_MAX_HEIGHT = 960;
+const TARGET_VIDEO_BITRATE = 550_000; // ~550 kbps compact web stream
+const TARGET_AUDIO_BITRATE = 48_000;
+const TARGET_FPS = 24;
+const SKIP_CLIENT_SIZE_BYTES = 1 * 1024 * 1024; // Already tiny (< 1MB WebM)
 const MAX_CLIENT_DURATION_SECONDS = 45; // Avoid long 1x waits on lengthy clips
 
 function pickSupportedMimeType(): string | null {
@@ -20,14 +21,15 @@ function pickSupportedMimeType(): string | null {
     return null;
   }
 
+  // Prioritize WebM (VP9/VP8) for smaller file sizes, falling back to MP4 only if WebM is unsupported
   const candidates = [
-    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-    "video/mp4",
     "video/webm;codecs=vp9,opus",
     "video/webm;codecs=vp9",
     "video/webm;codecs=vp8,opus",
     "video/webm;codecs=vp8",
     "video/webm",
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4",
   ];
 
   for (const mime of candidates) {
@@ -126,12 +128,17 @@ export async function optimizeVideoFile(
     }
 
     const estimatedBitrate = (originalSize * 8) / duration;
+    const isAlreadyWebm =
+      file.type.toLowerCase() === "video/webm" ||
+      file.name.toLowerCase().endsWith(".webm");
+    const targetIsWebm = mimeType.startsWith("video/webm");
     const needsResize =
       srcWidth > TARGET_MAX_WIDTH || srcHeight > TARGET_MAX_HEIGHT;
     const needsReencode =
+      (!isAlreadyWebm && targetIsWebm) ||
       originalSize > SKIP_CLIENT_SIZE_BYTES ||
       needsResize ||
-      estimatedBitrate > TARGET_VIDEO_BITRATE * 1.25;
+      estimatedBitrate > TARGET_VIDEO_BITRATE * 1.2;
 
     if (!needsReencode || duration > MAX_CLIENT_DURATION_SECONDS) {
       return fallback(srcWidth, srcHeight);
@@ -147,7 +154,7 @@ export async function optimizeVideoFile(
       return fallback(srcWidth, srcHeight);
     }
 
-    const canvasStream = canvas.captureStream(30);
+    const canvasStream = canvas.captureStream(TARGET_FPS);
     const combinedStream = new MediaStream(canvasStream.getVideoTracks());
 
     // Preserve audio track silently via Web Audio when unmuted playback is permitted
@@ -241,11 +248,16 @@ export async function optimizeVideoFile(
 
     onProgress?.(100);
 
-    if (recordedBlob.size === 0 || recordedBlob.size >= originalSize * 0.95) {
+    const baseMime = mimeType.split(";")[0];
+    const shouldKeepOriginal =
+      recordedBlob.size === 0 ||
+      (isAlreadyWebm && recordedBlob.size >= originalSize * 0.95) ||
+      (!isAlreadyWebm && recordedBlob.size >= originalSize);
+
+    if (shouldKeepOriginal) {
       return fallback(width, height);
     }
 
-    const baseMime = mimeType.split(";")[0];
     const ext = baseMime === "video/mp4" ? "mp4" : "webm";
     const baseName = file.name.replace(/\.[^/.]+$/, "");
     const optimizedFile = new File([recordedBlob], `${baseName}-opt.${ext}`, {

@@ -7,7 +7,6 @@ import { LuArrowRight, LuShoppingBag, LuSparkles } from "react-icons/lu";
 import Navbar from "@/components/Navbar";
 import ProductCard from "@/components/ProductCard";
 import FloatingContact from "@/components/FloatingContact";
-import { Toaster } from "@/components/ui/sonner";
 import { Product } from "@/app/data";
 import { CATEGORY_LIST, getCategoryMeta } from "@/app/utils/categories";
 import { cn } from "@/app/utils/cn";
@@ -53,6 +52,15 @@ export default function HomeClient({
     return [...newFirst, ...regular].slice(0, 6);
   }, [initialProducts, activeTab]);
 
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: initialProducts.length };
+    for (let i = 0; i < initialProducts.length; i++) {
+      const cat = initialProducts[i].category;
+      counts[cat] = (counts[cat] || 0) + 1;
+    }
+    return counts;
+  }, [initialProducts]);
+
   const handleCloseModal = useCallback(() => setSelectedProduct(null), []);
 
   const handleToggleSelectedFavorite = useCallback(() => {
@@ -74,7 +82,10 @@ export default function HomeClient({
 
         {heroSlot}
 
-        <main className="relative z-0 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 md:py-14">
+        <main
+          id="storefront-main"
+          className="relative z-0 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 md:py-14 scroll-mt-16"
+        >
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3.5 sm:gap-6 mb-5 sm:mb-8 md:mb-10">
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 mb-2 sm:mb-3">
@@ -100,15 +111,26 @@ export default function HomeClient({
                 return (
                   <button
                     key={category}
+                    type="button"
                     onClick={() => setActiveTab(category)}
                     className={cn(
-                      "shrink-0 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-sm font-semibold transition-all cursor-pointer border",
+                      "shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-sm font-semibold transition-all cursor-pointer border",
                       isActive
                         ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-transparent shadow-md shadow-blue-600/20"
                         : "bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-slate-900",
                     )}
                   >
-                    {meta.shortLabel}
+                    <span>{meta.shortLabel}</span>
+                    <span
+                      className={cn(
+                        "rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold leading-none",
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-slate-100 text-slate-500",
+                      )}
+                    >
+                      {categoryCounts[category] || 0}
+                    </span>
                   </button>
                 );
               })}
@@ -175,7 +197,6 @@ export default function HomeClient({
         {children}
 
         <FloatingContact />
-        <Toaster richColors position="bottom-right" />
       </div>
     </div>
   );

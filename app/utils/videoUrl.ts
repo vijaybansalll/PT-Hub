@@ -25,8 +25,8 @@ export function getVideoThumbnailUrl(videoUrl: string): string | null {
 }
 
 /**
- * Ensures Cloudinary videos streamed inside the modal use automatic codec
- * and quality optimization even for legacy uploads.
+ * Ensures Cloudinary videos streamed inside the modal are served as compact
+ * WebM with reduced resolution and bitrate, including legacy MP4 uploads.
  */
 export function getOptimizedVideoUrl(videoUrl: string): string {
   if (!videoUrl || !videoUrl.includes(CLOUDINARY_VIDEO_SEGMENT)) {
@@ -34,9 +34,17 @@ export function getOptimizedVideoUrl(videoUrl: string): string {
   }
 
   const [prefix, rest] = videoUrl.split(CLOUDINARY_VIDEO_SEGMENT);
-  if (!rest || rest.includes("q_auto")) {
+  if (!rest) {
     return videoUrl;
   }
 
-  return `${prefix}${CLOUDINARY_VIDEO_SEGMENT}f_auto,q_auto:good,w_720,c_limit/${rest}`;
+  const [pathPart, hashPart] = rest.split("#");
+  const webmPath = pathPart.replace(/\.(mp4|mov|avi|mkv)(\?.*)?$/i, ".webm$2");
+  const hash = hashPart ? `#${hashPart}` : "";
+
+  if (webmPath.includes("q_auto")) {
+    return `${prefix}${CLOUDINARY_VIDEO_SEGMENT}${webmPath}${hash}`;
+  }
+
+  return `${prefix}${CLOUDINARY_VIDEO_SEGMENT}f_webm,q_auto:eco,w_540,c_limit/${webmPath}${hash}`;
 }

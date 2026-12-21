@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, Cormorant_Garamond, Geist_Mono } from "next/font/goo
 import "./globals.css";
 import { cn } from "@/app/utils/cn";
 import NavigationMenuMobile from "@/components/navigation-menu-08";
+import { Toaster } from "@/components/ui/sonner";
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-sans",
@@ -44,6 +45,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col overflow-x-hidden bg-slate-50 text-slate-900 pb-14 md:pb-0 selection:bg-blue-100 selection:text-blue-950">
         {children}
         <NavigationMenuMobile />
+        <Toaster richColors position="bottom-right" />
       </body>
     </html>
   );

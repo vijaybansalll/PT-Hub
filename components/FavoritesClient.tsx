@@ -4,11 +4,27 @@ import { useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { LuArrowLeft, LuHeart, LuShoppingBag, LuSparkles } from "react-icons/lu";
-import { Toaster } from "@/components/ui/sonner";
+import {
+  LuArrowLeft,
+  LuHeart,
+  LuShoppingBag,
+  LuSparkles,
+  LuSearch,
+  LuX,
+  LuTrash2,
+} from "react-icons/lu";
+import { toast } from "sonner";
 import { Product } from "@/app/data";
 import { useFavorites } from "@/app/hooks/useFavorites";
 import { handleBuyNow } from "@/app/utils/checkout";
+import { CATEGORY_LIST, getCategoryMeta } from "@/app/utils/categories";
+import {
+  SORT_LABELS,
+  ProductSortKey,
+  applyProductFilters,
+  DEFAULT_PRODUCT_FILTERS,
+} from "@/app/utils/productFilters";
+import { cn } from "@/app/utils/cn";
 import ProductCard from "@/components/ProductCard";
 import FloatingContact from "@/components/FloatingContact";
 
@@ -25,12 +41,30 @@ export default function FavoritesClient({
   initialProducts,
   footerSlot,
 }: FavoritesClientProps) {
-  const { favoriteSet, toggleFavorite } = useFavorites(initialProducts);
+  const { favoriteSet, toggleFavorite, clearFavorites } =
+    useFavorites(initialProducts);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [sortBy, setSortBy] = useState<ProductSortKey>("default");
 
   const favoriteProducts = useMemo(() => {
     return initialProducts.filter((product) => favoriteSet.has(product.id));
   }, [favoriteSet, initialProducts]);
+
+  const filteredFavorites = useMemo(() => {
+    return applyProductFilters(favoriteProducts, {
+      ...DEFAULT_PRODUCT_FILTERS,
+      search: searchQuery,
+      category: selectedCategory,
+      sortBy,
+    });
+  }, [favoriteProducts, searchQuery, selectedCategory, sortBy]);
+
+  const totalWishlistValue = useMemo(
+    () => favoriteProducts.reduce((sum, p) => sum + p.price, 0),
+    [favoriteProducts],
+  );
 
   const activeModalProduct =
     selectedProduct && favoriteSet.has(selectedProduct.id)
@@ -50,6 +84,14 @@ export default function FavoritesClient({
       handleBuyNow(activeModalProduct, () => setSelectedProduct(null));
     }
   }, [activeModalProduct]);
+
+  const handleClearWishlist = useCallback(() => {
+    clearFavorites();
+    setSearchQuery("");
+    setSelectedCategory("All");
+    setSortBy("default");
+    toast.success("Wishlist cleared", { id: "wishlist-cleared" });
+  }, [clearFavorites]);
 
   return (
     <div className="animate-fade-in">
@@ -95,19 +137,43 @@ export default function FavoritesClient({
           </div>
           <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/88 via-blue-50/82 to-slate-50/95" />
 
-          <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 text-center sm:text-left">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs mb-2 sm:mb-3">
-              <LuSparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-blue-600" />
-              <span>Your Personal Edit</span>
+          <div className="mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 text-center sm:text-left">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs mb-2 sm:mb-3">
+                <LuSparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-blue-600" />
+                <span>Your Personal Edit</span>
+              </div>
+              <h1 className="font-display text-2xl sm:text-5xl font-bold tracking-tight text-slate-900">
+                Your Loved{" "}
+                <span className="italic font-semibold text-blue-600">Items</span>
+              </h1>
+              <p className="mt-1.5 sm:mt-2 max-w-xl text-xs sm:text-sm md:text-base text-slate-600">
+                Keep track of your favorite dresses, artificial jewellery, and
+                smart Chinese products—ready to order whenever you are.
+              </p>
             </div>
-            <h1 className="font-display text-2xl sm:text-5xl font-bold tracking-tight text-slate-900">
-              Your Loved{" "}
-              <span className="italic font-semibold text-blue-600">Items</span>
-            </h1>
-            <p className="mt-1.5 sm:mt-2 max-w-xl text-xs sm:text-sm md:text-base text-slate-600">
-              Keep track of your favorite dresses, artificial jewellery, and
-              smart Chinese products—ready to order whenever you are.
-            </p>
+
+            {favoriteProducts.length > 0 && (
+              <div className="inline-flex self-center sm:self-auto items-center gap-4 rounded-2xl border border-blue-100 bg-white/90 px-4 py-2.5 shadow-2xs">
+                <div className="text-left">
+                  <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
+                    Saved Items
+                  </p>
+                  <p className="text-sm sm:text-base font-extrabold text-slate-900">
+                    {favoriteProducts.length}
+                  </p>
+                </div>
+                <div className="h-7 w-px bg-slate-200" />
+                <div className="text-left">
+                  <p className="text-[10px] uppercase tracking-wider font-semibold text-slate-400">
+                    Total Value
+                  </p>
+                  <p className="text-sm sm:text-base font-extrabold text-blue-600">
+                    ₹{totalWishlistValue.toLocaleString("en-IN")}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -133,17 +199,113 @@ export default function FavoritesClient({
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 xl:gap-8">
-              {favoriteProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  isFavorite={true}
-                  onToggleFavorite={toggleFavorite}
-                  onSelect={setSelectedProduct}
-                />
-              ))}
-            </div>
+            <>
+              {/* Wishlist Search & Filter Controls */}
+              <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between rounded-2xl border border-slate-200/85 bg-white p-3 sm:p-4 shadow-2xs">
+                <div className="flex flex-col sm:flex-row gap-2.5 flex-1">
+                  <div className="relative flex-1 sm:max-w-xs">
+                    <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-blue-600" />
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Search saved items..."
+                      aria-label="Search wishlist"
+                      className="h-9 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery("")}
+                        aria-label="Clear search"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                      >
+                        <LuX className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+                    {CATEGORY_LIST.map((cat) => {
+                      const meta = getCategoryMeta(cat);
+                      const active = selectedCategory === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => setSelectedCategory(cat)}
+                          className={cn(
+                            "shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition-all cursor-pointer",
+                            active
+                              ? "border-blue-600 bg-blue-600 text-white"
+                              : "border-slate-200 bg-white text-slate-600 hover:bg-blue-50",
+                          )}
+                        >
+                          {meta.shortLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <select
+                    value={sortBy}
+                    onChange={(e) => setSortBy(e.target.value as ProductSortKey)}
+                    aria-label="Sort saved items"
+                    className="h-9 rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none cursor-pointer"
+                  >
+                    {(
+                      Object.entries(SORT_LABELS) as [ProductSortKey, string][]
+                    ).map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={handleClearWishlist}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-red-200 bg-red-50/60 px-3 text-xs font-semibold text-red-600 hover:bg-red-100 transition-colors cursor-pointer shrink-0"
+                  >
+                    <LuTrash2 className="h-3.5 w-3.5" />
+                    <span className="hidden sm:inline">Clear</span>
+                  </button>
+                </div>
+              </div>
+
+              {filteredFavorites.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-slate-300 bg-white/80 py-14 px-6 text-center">
+                  <p className="text-sm font-semibold text-slate-800">
+                    No saved items match your current filter.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSelectedCategory("All");
+                      setSortBy("default");
+                    }}
+                    className="mt-3 rounded-full bg-blue-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-blue-500 cursor-pointer"
+                  >
+                    Reset wishlist filters
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 xl:gap-8">
+                  {filteredFavorites.map((product) => (
+                    <ProductCard
+                      key={product.id}
+                      product={product}
+                      isFavorite={true}
+                      onToggleFavorite={toggleFavorite}
+                      onSelect={setSelectedProduct}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
           )}
         </main>
 
@@ -157,7 +319,6 @@ export default function FavoritesClient({
 
         {footerSlot}
         <FloatingContact />
-        <Toaster richColors position="bottom-right" />
       </div>
     </div>
   );

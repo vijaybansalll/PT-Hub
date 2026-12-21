@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LuPhone, LuMessageCircle, LuX } from "react-icons/lu";
 import { FaWhatsapp } from "react-icons/fa6";
@@ -12,8 +12,25 @@ export default function FloatingContact() {
   const demoCallNumber = process.env.CONTACT_PHONE || "+91 78890 28597";
   const demoWhatsAppNumber = process.env.CONTACT_WHATSAPP || "917889028597";
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
+
   return (
-    <div className="fixed bottom-18 md:bottom-6 right-3 sm:right-6 z-45 flex flex-col items-end gap-2.5 sm:gap-3 font-sans select-none">
+    <>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-40"
+          aria-hidden="true"
+          onClick={() => setIsOpen(false)}
+        />
+      )}
+      <div className="fixed bottom-5 md:bottom-6 right-4 sm:right-6 z-45 flex flex-col items-end gap-2.5 sm:gap-3 font-sans select-none">
       {/* Expandable Menu Panel */}
       <AnimatePresence>
         {isOpen && (
@@ -73,8 +90,10 @@ export default function FloatingContact() {
 
       {/* Main Floating Action Button (FAB) */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Contact options"
+        aria-expanded={isOpen}
         className={cn(
           "flex h-10.5 w-10.5 sm:h-12 sm:w-12 items-center justify-center rounded-full text-white shadow-lg cursor-pointer transition-all duration-300 active:scale-95 border",
           isOpen
@@ -108,5 +127,6 @@ export default function FloatingContact() {
         </AnimatePresence>
       </button>
     </div>
+    </>
   );
 }

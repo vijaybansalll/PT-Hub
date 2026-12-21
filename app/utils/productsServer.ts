@@ -16,9 +16,20 @@ interface RawProductDoc {
   description?: string;
   isNew?: boolean;
   isPopular?: boolean;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+}
+
+function toIsoString(value?: Date | string): string | undefined {
+  if (!value) return undefined;
+  if (typeof value === "string") return value;
+  return Number.isNaN(value.getTime()) ? undefined : value.toISOString();
 }
 
 export function serializeProduct(p: RawProductDoc): Product {
+  const createdAt = toIsoString(p.createdAt);
+  const updatedAt = toIsoString(p.updatedAt);
+
   return {
     id: p.id || p._id?.toString() || "",
     name: p.name || "",
@@ -30,6 +41,8 @@ export function serializeProduct(p: RawProductDoc): Product {
     description: p.description || "",
     isNew: p.isNew ?? false,
     isPopular: p.isPopular ?? false,
+    ...(createdAt ? { createdAt } : {}),
+    ...(updatedAt ? { updatedAt } : {}),
   };
 }
 
@@ -37,7 +50,7 @@ export async function fetchAllProductsFromDB(): Promise<Product[]> {
   await connectDB();
   const docs = await ProductModel.find({})
     .select(
-      "id name category price rating reviewsCount video description isNew isPopular",
+      "id name category price rating reviewsCount video description isNew isPopular createdAt updatedAt",
     )
     .sort({ isNew: -1, createdAt: -1 })
     .lean<RawProductDoc[]>();
