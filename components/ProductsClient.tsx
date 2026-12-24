@@ -13,7 +13,6 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import {
   LuSearch,
-  LuX,
   LuSlidersHorizontal,
   LuRotateCcw,
   LuTrendingUp,
@@ -23,24 +22,20 @@ import {
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import FilterBar from "@/components/FilterBar";
-import ProductCard from "@/components/ProductCard";
+import StaggerTitle from "@/components/StaggerTitle";
 import FloatingContact from "@/components/FloatingContact";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
+import ProductGrid from "@/components/shared/ProductGrid";
+import EmptyState from "@/components/shared/EmptyState";
+import ProductActiveFilters, {
+  type ActiveChip,
+} from "@/components/products/ProductActiveFilters";
+import CatalogPagination from "@/components/products/CatalogPagination";
 import { Product } from "@/app/data";
 import { CATEGORY_LIST, getCategoryMeta } from "@/app/utils/categories";
 import {
   DEFAULT_PRODUCT_FILTERS,
   ProductFilterState,
   ProductSortKey,
-  QUICK_SEARCH_PRESETS,
   SORT_LABELS,
   applyProductFilters,
   buildProductFilterQuery,
@@ -48,7 +43,6 @@ import {
   formatPriceRangeLabel,
   parseProductFilterParams,
 } from "@/app/utils/productFilters";
-import { cn } from "@/app/utils/cn";
 import { useFavorites } from "@/app/hooks/useFavorites";
 import {
   useSavedSearches,
@@ -60,24 +54,14 @@ import { handleBuyNow } from "@/app/utils/checkout";
 const ProductModal = dynamic(() => import("@/components/ProductModal"), {
   ssr: false,
 });
-
 const ProductFiltersSheet = dynamic(
   () => import("@/components/ProductFiltersSheet"),
   { ssr: false },
 );
-
 const SaveSearchDialog = dynamic(
   () => import("@/components/SaveSearchDialog"),
   { ssr: false },
 );
-
-const PAGE_SIZE_OPTIONS = [12, 16, 24, 32];
-
-interface ActiveChip {
-  id: string;
-  label: string;
-  onRemove: () => void;
-}
 
 interface ProductsClientProps {
   initialProducts: Product[];
@@ -213,10 +197,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
               maxPrice: prev.maxPrice === 999 ? null : 999,
             };
           case "top-rated":
-            return {
-              ...prev,
-              minRating: prev.minRating === 4.5 ? 0 : 4.5,
-            };
+            return { ...prev, minRating: prev.minRating === 4.5 ? 0 : 4.5 };
           default:
             return prev;
         }
@@ -267,12 +248,10 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
 
   const activeChips = useMemo<ActiveChip[]>(() => {
     const chips: ActiveChip[] = [];
-
     if (filters.category !== "All") {
-      const meta = getCategoryMeta(filters.category);
       chips.push({
         id: "category",
-        label: meta.shortLabel,
+        label: getCategoryMeta(filters.category).shortLabel,
         onRemove: () => handleFilterChange("category", "All"),
       });
     }
@@ -319,14 +298,10 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         onRemove: () => handleFilterChange("sortBy", "default"),
       });
     }
-
     return chips;
   }, [filters, handleFilterChange, updateFilters]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredProducts.length / itemsPerPage),
-  );
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / itemsPerPage));
   const safePage = Math.min(currentPage, totalPages);
 
   const paginatedProducts = useMemo(() => {
@@ -346,7 +321,6 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
   }, [totalPages, safePage]);
 
   const activeMeta = getCategoryMeta(filters.category);
-
   const canWidenPrice = filters.minPrice > 0 || filters.maxPrice !== null;
   const canRelaxFilters =
     filters.minRating > 0 ||
@@ -355,13 +329,9 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
     filters.category !== "All";
 
   const handleCloseModal = useCallback(() => setSelectedProduct(null), []);
-
   const handleToggleSelectedFavorite = useCallback(() => {
-    if (selectedProduct) {
-      toggleFavorite(selectedProduct.id);
-    }
+    if (selectedProduct) toggleFavorite(selectedProduct.id);
   }, [selectedProduct, toggleFavorite]);
-
   const handleBuySelected = useCallback(() => {
     if (selectedProduct) {
       handleBuyNow(selectedProduct, () => setSelectedProduct(null));
@@ -377,13 +347,16 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         favoritesCount={favorites.length}
       />
 
-      {/* Editorial Collection Header */}
       <section className="relative overflow-hidden border-b border-[var(--c-line)] bg-[#efede6]">
         <div className="mx-auto max-w-[1440px] px-[var(--gutter)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
           <div className="lg:col-span-7 py-10 sm:py-14 lg:py-16">
-            <h1 className="font-display text-[clamp(2.4rem,5vw,4.5rem)] font-normal leading-[0.96] tracking-[-0.03em] text-[#11161e]">
-              {activeMeta.label}
-            </h1>
+            <StaggerTitle
+              key={activeMeta.key}
+              as="h1"
+              immediate
+              text={activeMeta.label}
+              className="font-display text-[clamp(2.4rem,5vw,4.5rem)] font-normal leading-[0.96] tracking-[-0.03em] text-[#11161e]"
+            />
             <p className="mt-3 max-w-xl text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
               {activeMeta.description}
             </p>
@@ -424,92 +397,15 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         onClearAll={handleResetFilters}
       />
 
-      {/* Quick Presets, Saved Searches & Active Chips */}
-      <div className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] space-y-2.5 pt-1 pb-4">
-        <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-          {QUICK_SEARCH_PRESETS.map((preset) => {
-            const active = isPresetActive(preset.id);
-            return (
-              <button
-                key={preset.id}
-                type="button"
-                onClick={() => applyPreset(preset.id)}
-                className={cn(
-                  "shrink-0 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
-                  active
-                    ? "border-[#2563eb] bg-[#2563eb] text-white"
-                    : "border-[var(--c-line)] bg-white text-[#11161e] hover:border-[#2563eb]",
-                )}
-              >
-                {preset.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {savedSearches.length > 0 && (
-          <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--c-muted)] mr-1">
-              <LuBookmark className="h-3.5 w-3.5 text-[#2563eb]" />
-              Saved:
-            </span>
-            {savedSearches.map((item) => (
-              <span
-                key={item.id}
-                className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#bfdbfe] bg-[#eff6ff] pl-2.5 pr-1 py-1 text-xs font-medium text-[#1d4ed8]"
-              >
-                <button
-                  type="button"
-                  onClick={() => handleApplySavedSearch(item)}
-                  className="hover:underline cursor-pointer"
-                >
-                  {item.name}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => deleteSavedSearch(item.id)}
-                  aria-label={`Remove saved search ${item.name}`}
-                  className="flex h-4.5 w-4.5 items-center justify-center rounded-sm text-[#1d4ed8] hover:bg-white/60 cursor-pointer"
-                >
-                  <LuX className="h-3 w-3" />
-                </button>
-              </span>
-            ))}
-          </div>
-        )}
-
-        {activeChips.length > 0 && (
-          <div
-            className="flex flex-wrap items-center gap-1.5 pt-0.5"
-            aria-label="Active filters"
-          >
-            {activeChips.map((chip) => (
-              <span
-                key={chip.id}
-                className="inline-flex items-center gap-1 rounded-sm border border-[#11161e]/15 bg-[#efede6] py-1 pl-2.5 pr-1 text-xs font-medium text-[#11161e]"
-              >
-                <span>{chip.label}</span>
-                <button
-                  type="button"
-                  onClick={chip.onRemove}
-                  aria-label={`Remove filter ${chip.label}`}
-                  className="flex h-4.5 w-4.5 items-center justify-center rounded-sm text-[var(--c-muted)] hover:bg-white hover:text-[#11161e] cursor-pointer"
-                >
-                  <LuX className="h-3 w-3" />
-                </button>
-              </span>
-            ))}
-            <button
-              type="button"
-              onClick={() => setFilterSheetOpen(true)}
-              className="inline-flex items-center gap-1 rounded-sm border border-[var(--c-line-strong)] bg-white px-2.5 py-1 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
-            >
-              <LuSlidersHorizontal className="h-3 w-3" />
-              Adjust
-            </button>
-          </div>
-        )}
-      </div>
+      <ProductActiveFilters
+        isPresetActive={isPresetActive}
+        onApplyPreset={applyPreset}
+        savedSearches={savedSearches}
+        onApplySavedSearch={handleApplySavedSearch}
+        onDeleteSavedSearch={deleteSavedSearch}
+        activeChips={activeChips}
+        onOpenFiltersSheet={() => setFilterSheetOpen(true)}
+      />
 
       <main
         id="main-content"
@@ -517,191 +413,96 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] pb-16 sm:pb-24 flex-grow"
       >
         {filteredProducts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center rounded-md border border-dashed border-[var(--c-line-strong)] bg-white/75 px-6">
-            <LuSearch className="h-8 w-8 text-[var(--c-muted)] mb-4" />
-            <h2 className="font-display text-3xl font-normal text-[#11161e]">
-              No matching finds.
-            </h2>
-            <p className="mt-2 text-sm text-[var(--c-muted)] max-w-md leading-relaxed">
-              Nothing matches your current filters
-              {filters.search.trim() ? ` for "${filters.search.trim()}"` : ""}.
-              Try widening your price range or clearing filters.
-            </p>
+          <EmptyState
+            icon={<LuSearch className="h-8 w-8" />}
+            title="No matching finds."
+            description={`Nothing matches your current filters${filters.search.trim() ? ` for "${filters.search.trim()}"` : ""}. Try widening your price range or clearing filters.`}
+            actions={
+              <>
+                {canWidenPrice && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateFilters((prev) => ({
+                        ...prev,
+                        minPrice: 0,
+                        maxPrice:
+                          prev.maxPrice !== null
+                            ? Math.round(prev.maxPrice * 1.25)
+                            : null,
+                      }))
+                    }
+                    className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-[var(--c-line-strong)] bg-white px-4 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
+                  >
+                    <LuTrendingUp className="h-3.5 w-3.5" />
+                    Widen price (+25%)
+                  </button>
+                )}
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-              {canWidenPrice && (
+                {canRelaxFilters && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      updateFilters((prev) => ({
+                        ...prev,
+                        category: "All",
+                        minRating: 0,
+                        newOnly: false,
+                        popularOnly: false,
+                      }))
+                    }
+                    className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-[var(--c-line-strong)] bg-white px-4 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
+                  >
+                    <LuSlidersHorizontal className="h-3.5 w-3.5" />
+                    Relax filters
+                  </button>
+                )}
+
                 <button
                   type="button"
-                  onClick={() =>
-                    updateFilters((prev) => ({
-                      ...prev,
-                      minPrice: 0,
-                      maxPrice:
-                        prev.maxPrice !== null
-                          ? Math.round(prev.maxPrice * 1.25)
-                          : null,
-                    }))
-                  }
+                  onClick={() => setSaveSearchOpen(true)}
                   className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-[var(--c-line-strong)] bg-white px-4 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
                 >
-                  <LuTrendingUp className="h-3.5 w-3.5" />
-                  Widen price (+25%)
+                  <LuBookmark className="h-3.5 w-3.5" />
+                  Save search
                 </button>
-              )}
 
-              {canRelaxFilters && (
                 <button
                   type="button"
-                  onClick={() =>
-                    updateFilters((prev) => ({
-                      ...prev,
-                      category: "All",
-                      minRating: 0,
-                      newOnly: false,
-                      popularOnly: false,
-                    }))
-                  }
-                  className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-[var(--c-line-strong)] bg-white px-4 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
+                  onClick={handleResetFilters}
+                  className="btn-flood inline-flex h-10 items-center gap-1.5 rounded-sm bg-[#11161e] px-5 text-xs font-semibold text-[#f6f5f1] cursor-pointer [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
                 >
-                  <LuSlidersHorizontal className="h-3.5 w-3.5" />
-                  Relax filters
+                  <LuRotateCcw className="h-3.5 w-3.5" />
+                  Reset all
                 </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setSaveSearchOpen(true)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-[var(--c-line-strong)] bg-white px-4 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
-              >
-                <LuBookmark className="h-3.5 w-3.5" />
-                Save search
-              </button>
-
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="btn-flood inline-flex h-10 items-center gap-1.5 rounded-sm bg-[#11161e] px-5 text-xs font-semibold text-[#f6f5f1] cursor-pointer [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
-              >
-                <LuRotateCcw className="h-3.5 w-3.5" />
-                Reset all
-              </button>
-            </div>
-          </div>
+              </>
+            }
+          />
         ) : (
-          <div
-            className={cn(
-              viewMode === "list"
-                ? "grid grid-cols-1 gap-4"
-                : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6",
-            )}
-          >
-            {paginatedProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                isFavorite={favoriteSet.has(product.id)}
-                onToggleFavorite={toggleFavorite}
-                onSelect={handleSelectProduct}
-                layout={viewMode}
-              />
-            ))}
-          </div>
+          <ProductGrid
+            products={paginatedProducts}
+            favoriteSet={favoriteSet}
+            onToggleFavorite={toggleFavorite}
+            onSelect={handleSelectProduct}
+            layout={viewMode}
+          />
         )}
 
-        {/* Pagination */}
         {filteredProducts.length > 0 && (
-          <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--c-line)] pt-7">
-            <div className="flex items-center gap-2 text-xs text-[var(--c-muted)]">
-              <span>Per page:</span>
-              <select
-                value={itemsPerPage}
-                onChange={(e) => {
-                  setItemsPerPage(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
-                aria-label="Items per page"
-                className="h-9 rounded-sm border border-[var(--c-line-strong)] bg-white px-2.5 text-xs font-semibold text-[#11161e] focus:border-[#2563eb] focus:outline-none cursor-pointer tabular-nums"
-              >
-                {PAGE_SIZE_OPTIONS.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {totalPages > 1 && (
-              <Pagination className="w-auto mx-0">
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (safePage > 1) {
-                          setCurrentPage(safePage - 1);
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }
-                      }}
-                      className={cn(
-                        safePage === 1 && "pointer-events-none opacity-40",
-                      )}
-                    />
-                  </PaginationItem>
-
-                  <div className="hidden sm:flex items-center gap-1">
-                    {pageNumbers.map((page, idx) =>
-                      page === "..." ? (
-                        <PaginationItem key={`ellipsis-${idx}`}>
-                          <PaginationEllipsis />
-                        </PaginationItem>
-                      ) : (
-                        <PaginationItem key={page}>
-                          <PaginationLink
-                            href="#"
-                            isActive={safePage === page}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              setCurrentPage(page);
-                              window.scrollTo({ top: 0, behavior: "smooth" });
-                            }}
-                          >
-                            {page}
-                          </PaginationLink>
-                        </PaginationItem>
-                      ),
-                    )}
-                  </div>
-
-                  <PaginationItem>
-                    <PaginationNext
-                      href="#"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        if (safePage < totalPages) {
-                          setCurrentPage(safePage + 1);
-                          window.scrollTo({ top: 0, behavior: "smooth" });
-                        }
-                      }}
-                      className={cn(
-                        safePage === totalPages &&
-                          "pointer-events-none opacity-40",
-                      )}
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
-            )}
-
-            <span className="text-xs text-[var(--c-muted)] tabular-nums">
-              {(safePage - 1) * itemsPerPage + 1} to{" "}
-              {Math.min(safePage * itemsPerPage, filteredProducts.length)} of{" "}
-              {filteredProducts.length}
-            </span>
-          </div>
+          <CatalogPagination
+            safePage={safePage}
+            totalPages={totalPages}
+            itemsPerPage={itemsPerPage}
+            totalFiltered={filteredProducts.length}
+            pageNumbers={pageNumbers}
+            onPageChange={setCurrentPage}
+            onItemsPerPageChange={(size) => {
+              setItemsPerPage(size);
+              setCurrentPage(1);
+            }}
+          />
         )}
 
-        {/* Recently Viewed */}
         {recentProducts.length > 0 && (
           <section className="mt-16 border-t border-[var(--c-line)] pt-10">
             <div className="flex items-end justify-between gap-4 mb-6">
@@ -719,22 +520,17 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
                 Clear history
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {recentProducts.slice(0, 4).map((product) => (
-                <ProductCard
-                  key={`recent-${product.id}`}
-                  product={product}
-                  isFavorite={favoriteSet.has(product.id)}
-                  onToggleFavorite={toggleFavorite}
-                  onSelect={handleSelectProduct}
-                />
-              ))}
-            </div>
+            <ProductGrid
+              products={recentProducts.slice(0, 4)}
+              favoriteSet={favoriteSet}
+              onToggleFavorite={toggleFavorite}
+              onSelect={handleSelectProduct}
+              keyPrefix="recent"
+            />
           </section>
         )}
       </main>
 
-      {/* Always mounted so AnimatePresence exit & mid-flight reversal work cleanly */}
       <ProductFiltersSheet
         open={filterSheetOpen}
         onOpenChange={setFilterSheetOpen}

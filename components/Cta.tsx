@@ -33,7 +33,7 @@ export default function Cta({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
           <div className="lg:col-span-7">
             <h2
-              data-split="lines"
+              data-split="words"
               className="font-display text-[clamp(2.15rem,4.6vw,4.1rem)] leading-[0.98] tracking-[-0.03em] text-[#f6f5f1]"
             >
               {title}

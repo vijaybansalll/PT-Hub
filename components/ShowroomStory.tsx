@@ -7,6 +7,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { LuArrowRight } from "react-icons/lu";
 import { usePage } from "@/lib/engine/next";
+import StaggerTitle from "@/components/StaggerTitle";
 import { cn } from "@/app/utils/cn";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -156,9 +157,10 @@ export default function ShowroomStory() {
                     />
                   </div>
 
-                  <h2 className="font-display text-[clamp(1.85rem,3.4vw,3.1rem)] leading-[1.05] tracking-[-0.028em] text-[#11161e]">
-                    {chapter.title}
-                  </h2>
+                  <StaggerTitle
+                    text={chapter.title}
+                    className="font-display text-[clamp(1.85rem,3.4vw,3.1rem)] leading-[1.05] tracking-[-0.028em] text-[#11161e]"
+                  />
 
                   <p className="mt-4 sm:mt-5 text-base sm:text-lg text-[var(--c-muted)] leading-[1.6] max-w-lg">
                     {chapter.summary}

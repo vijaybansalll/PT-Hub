@@ -6,8 +6,10 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { LuArrowRight } from "react-icons/lu";
 import Navbar from "@/components/Navbar";
-import ProductCard from "@/components/ProductCard";
+import StaggerTitle from "@/components/StaggerTitle";
 import FloatingContact from "@/components/FloatingContact";
+import ProductGrid from "@/components/shared/ProductGrid";
+import EmptyState from "@/components/shared/EmptyState";
 import { Product } from "@/app/data";
 import { CATEGORY_LIST, getCategoryMeta } from "@/app/utils/categories";
 import { cn } from "@/app/utils/cn";
@@ -67,9 +69,7 @@ export default function HomeClient({
   const handleCloseModal = useCallback(() => setSelectedProduct(null), []);
 
   const handleToggleSelectedFavorite = useCallback(() => {
-    if (selectedProduct) {
-      toggleFavorite(selectedProduct.id);
-    }
+    if (selectedProduct) toggleFavorite(selectedProduct.id);
   }, [selectedProduct, toggleFavorite]);
 
   const handleBuySelected = useCallback(() => {
@@ -85,7 +85,6 @@ export default function HomeClient({
       <main id="main-content" tabIndex={-1}>
         {heroSlot}
 
-        {/* Section 3: Latest Arrivals Filterable Gallery */}
         <section
           id="storefront-main"
           aria-label="Latest arrivals"
@@ -93,16 +92,16 @@ export default function HomeClient({
         >
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[var(--c-line)]">
             <div className="max-w-2xl">
-              <h2 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]">
-                Latest arrivals.
-              </h2>
+              <StaggerTitle
+                text="Latest arrivals."
+                className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]"
+              />
               <p className="mt-3 text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
                 Fresh dresses, artificial jewellery, and smart Chinese home
                 finds ready to watch and order.
               </p>
             </div>
 
-            {/* Interruptible spring-animated underline tabs */}
             <div
               role="tablist"
               aria-label="Filter arrivals by collection"
@@ -149,33 +148,29 @@ export default function HomeClient({
           </div>
 
           {featuredProducts.length === 0 ? (
-            <div className="mt-10 rounded-md border border-dashed border-[var(--c-line-strong)] bg-white/70 p-10 text-center">
-              <p className="font-display text-2xl text-[#11161e]">
-                No items in this collection yet.
-              </p>
-              <p className="mt-2 text-sm text-[var(--c-muted)]">
-                Switch collections or explore the full catalog.
-              </p>
-              <button
-                type="button"
-                onClick={() => setActiveTab("All")}
-                className="btn-flood mt-5 inline-flex items-center gap-2 rounded-sm bg-[#11161e] text-[#f6f5f1] px-6 py-3 text-sm font-medium cursor-pointer [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
-              >
-                Show all arrivals
-              </button>
-            </div>
+            <EmptyState
+              className="mt-10 py-12 sm:py-16"
+              title="No items in this collection yet."
+              description="Switch collections or explore the full catalog."
+              actions={
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("All")}
+                  className="btn-flood inline-flex items-center gap-2 rounded-sm bg-[#11161e] text-[#f6f5f1] px-6 py-3 text-sm font-medium cursor-pointer [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
+                >
+                  Show all arrivals
+                </button>
+              }
+            />
           ) : (
-            <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
-              {featuredProducts.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  isFavorite={favoriteSet.has(product.id)}
-                  onToggleFavorite={toggleFavorite}
-                  onSelect={setSelectedProduct}
-                />
-              ))}
-            </div>
+            <ProductGrid
+              products={featuredProducts}
+              favoriteSet={favoriteSet}
+              onToggleFavorite={toggleFavorite}
+              onSelect={setSelectedProduct}
+              columns={3}
+              className="mt-8 sm:mt-10"
+            />
           )}
 
           <div className="mt-10 sm:mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--c-line)] pt-8">

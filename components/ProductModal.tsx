@@ -5,12 +5,6 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LuX,
-  LuPlay,
-  LuPause,
-  LuVolumeX,
-  LuVolume2,
-  LuStar,
-  LuHeart,
   LuShoppingBag,
   LuShare2,
   LuCheck,
@@ -20,10 +14,9 @@ import { toast } from "sonner";
 import { Product } from "@/app/data";
 import { cn } from "@/app/utils/cn";
 import { getCategoryMeta } from "@/app/utils/categories";
-import {
-  getOptimizedVideoUrl,
-  getVideoThumbnailUrl,
-} from "@/app/utils/videoUrl";
+import ProductVideoPlayer from "@/components/products/ProductVideoPlayer";
+import FavoriteButton from "@/components/shared/FavoriteButton";
+import RatingSummary from "@/components/shared/RatingSummary";
 
 interface ProductModalProps {
   product: Product | null;
@@ -42,11 +35,7 @@ export default function ProductModal({
   onBuyNow,
   primaryActionLabel = "Order via WhatsApp",
 }: ProductModalProps) {
-  const [isVideoMuted, setIsVideoMuted] = useState(true);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(true);
-  const [isVideoReady, setIsVideoReady] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
 
@@ -54,9 +43,6 @@ export default function ProductModal({
     if (product) {
       triggerRef.current = document.activeElement as HTMLElement | null;
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsVideoMuted(false);
-      setIsVideoPlaying(true);
-      setIsVideoReady(false);
       setCopiedLink(false);
       requestAnimationFrame(() => closeBtnRef.current?.focus());
     } else if (triggerRef.current) {
@@ -114,7 +100,6 @@ export default function ProductModal({
           key="product-modal-root"
           className="fixed inset-0 z-[80] flex items-center justify-center p-2.5 sm:p-6 md:p-10 pointer-events-none"
         >
-          {/* Interruptible Backdrop: stops intercepting clicks immediately on exit */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1, pointerEvents: "auto" }}
@@ -124,7 +109,6 @@ export default function ProductModal({
             className="fixed inset-0 bg-[#11161e]/65 backdrop-blur-xs"
           />
 
-          {/* Modal Container Card */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0, pointerEvents: "auto" }}
@@ -136,7 +120,6 @@ export default function ProductModal({
             data-slot="dialog-content"
             className="relative z-10 w-full max-w-5xl overflow-hidden rounded-md bg-[#f6f5f1] shadow-2xl border border-[#11161e]/15 max-h-[90vh] md:h-[82vh] md:max-h-[760px] flex flex-col md:flex-row"
           >
-            {/* Top-Right Controls */}
             <div className="absolute top-3 right-3 md:top-4 md:right-4 z-20 flex items-center gap-1.5">
               <button
                 type="button"
@@ -162,79 +145,15 @@ export default function ProductModal({
               </button>
             </div>
 
-            {/* Scrollable Body */}
             <div className="flex flex-col md:flex-row w-full flex-1 min-h-0 overflow-y-auto md:overflow-hidden">
-              {/* Video Lookbook Column */}
               <div className="w-full md:w-[52%] p-3 sm:p-5 bg-[#efede6] flex flex-col shrink-0 border-b md:border-b-0 md:border-r border-[var(--c-line)]">
-                <div className="relative aspect-[4/3] sm:aspect-square md:aspect-auto md:flex-grow h-full w-full overflow-hidden rounded-sm bg-[#11161e] flex items-center justify-center group/video">
-                  {!isVideoReady && (
-                    <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-[#11161e]/35">
-                      <div className="h-7 w-7 rounded-full border-2 border-white/35 border-t-white animate-spin" />
-                    </div>
-                  )}
-
-                  <video
-                    key={product.id}
-                    ref={videoRef}
-                    src={getOptimizedVideoUrl(product.video)}
-                    poster={getVideoThumbnailUrl(product.video) ?? undefined}
-                    autoPlay
-                    loop
-                    muted={isVideoMuted}
-                    playsInline
-                    onCanPlay={() => setIsVideoReady(true)}
-                    onLoadedData={() => setIsVideoReady(true)}
-                    onError={() => setIsVideoReady(true)}
-                    onPlay={() => setIsVideoPlaying(true)}
-                    onPause={() => setIsVideoPlaying(false)}
-                    className="h-full w-full object-cover bg-[#11161e]"
-                  />
-
-                  <div className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (!videoRef.current) return;
-                        if (videoRef.current.paused) {
-                          videoRef.current.play().catch(() => {});
-                        } else {
-                          videoRef.current.pause();
-                        }
-                      }}
-                      className={cn(
-                        "flex h-14 w-14 items-center justify-center rounded-sm bg-[#11161e]/60 hover:bg-[#11161e]/85 text-white backdrop-blur-xs transition-all duration-250 border border-white/20 cursor-pointer pointer-events-auto",
-                        isVideoPlaying
-                          ? "opacity-0 group-hover/video:opacity-100 scale-95 group-hover/video:scale-100"
-                          : "opacity-100 scale-100",
-                      )}
-                      aria-label={isVideoPlaying ? "Pause video" : "Play video"}
-                    >
-                      {isVideoPlaying ? (
-                        <LuPause className="h-6 w-6 fill-white" />
-                      ) : (
-                        <LuPlay className="h-6 w-6 fill-white translate-x-0.5" />
-                      )}
-                    </button>
-                  </div>
-
-                  <div className="absolute bottom-3 right-3 z-10">
-                    <button
-                      type="button"
-                      onClick={() => setIsVideoMuted(!isVideoMuted)}
-                      aria-label={isVideoMuted ? "Unmute video" : "Mute video"}
-                      className="flex h-9 w-9 items-center justify-center rounded-sm bg-[#11161e]/65 hover:bg-[#11161e]/90 text-white backdrop-blur-xs transition-colors cursor-pointer"
-                    >
-                      {isVideoMuted ? (
-                        <LuVolumeX className="h-4 w-4" />
-                      ) : (
-                        <LuVolume2 className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
+                <ProductVideoPlayer
+                  key={product.id}
+                  productId={product.id}
+                  videoUrl={product.video}
+                />
               </div>
 
-              {/* Details Column */}
               <div className="w-full md:w-[48%] p-5 sm:p-7 md:p-9 flex flex-col justify-between md:overflow-y-auto md:max-h-full bg-white">
                 <div>
                   <div className="flex flex-wrap items-center gap-2 pr-20">
@@ -272,19 +191,11 @@ export default function ProductModal({
                         minimumFractionDigits: 2,
                       })}
                     </span>
-
-                    <div className="flex items-center gap-1.5 text-xs sm:text-sm">
-                      <LuStar
-                        className="h-4 w-4 fill-[#8b6d43] text-[#8b6d43]"
-                        aria-hidden="true"
-                      />
-                      <span className="font-semibold text-[#11161e] tabular-nums">
-                        {product.rating.toFixed(1)}
-                      </span>
-                      <span className="text-[var(--c-muted)] tabular-nums">
-                        ({product.reviewsCount})
-                      </span>
-                    </div>
+                    <RatingSummary
+                      rating={product.rating}
+                      reviewsCount={product.reviewsCount}
+                      className="text-sm"
+                    />
                   </div>
 
                   <p className="mt-5 text-sm sm:text-[15px] text-[var(--c-muted)] leading-[1.68] whitespace-pre-line">
@@ -313,7 +224,6 @@ export default function ProductModal({
                   </dl>
                 </div>
 
-                {/* Desktop Action Bar */}
                 <div className="hidden md:flex mt-8 pt-5 border-t border-[var(--c-line)] gap-3">
                   <button
                     type="button"
@@ -325,44 +235,23 @@ export default function ProductModal({
                     <LuArrowRight className="btn-arrow h-4 w-4" />
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={onToggleFavorite}
-                    aria-pressed={isFavorite}
-                    className={cn(
-                      "inline-flex items-center justify-center gap-2 rounded-sm border px-5 h-12 text-sm font-medium transition-colors cursor-pointer",
-                      isFavorite
-                        ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8]"
-                        : "border-[var(--c-line-strong)] bg-white text-[#11161e] hover:border-[#2563eb]",
-                    )}
-                  >
-                    <LuHeart
-                      className={cn("h-4 w-4", isFavorite && "fill-[#2563eb]")}
-                    />
-                    <span>{isFavorite ? "Saved" : "Save"}</span>
-                  </button>
+                  <FavoriteButton
+                    isFavorite={isFavorite}
+                    onToggle={onToggleFavorite}
+                    variant="surface"
+                    label={isFavorite ? "Saved" : "Save"}
+                  />
                 </div>
               </div>
             </div>
 
-            {/* Mobile Fixed Bottom Action Bar */}
             <div className="md:hidden shrink-0 border-t border-[var(--c-line)] bg-white p-3 flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onToggleFavorite}
-                aria-label={isFavorite ? "Remove from wishlist" : "Save item"}
-                aria-pressed={isFavorite}
-                className={cn(
-                  "flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border transition-colors cursor-pointer",
-                  isFavorite
-                    ? "border-[#2563eb] bg-[#eff6ff] text-[#2563eb]"
-                    : "border-[var(--c-line-strong)] bg-white text-[#11161e]",
-                )}
-              >
-                <LuHeart
-                  className={cn("h-4.5 w-4.5", isFavorite && "fill-[#2563eb]")}
-                />
-              </button>
+              <FavoriteButton
+                isFavorite={isFavorite}
+                onToggle={onToggleFavorite}
+                variant="surface"
+                className="h-11 w-11 rounded-sm border border-[var(--c-line-strong)]"
+              />
               <button
                 type="button"
                 onClick={onBuyNow}

@@ -3,8 +3,9 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { LuX, LuSearch, LuRotateCcw, LuStar } from "react-icons/lu";
+import { LuX, LuRotateCcw, LuStar } from "react-icons/lu";
 import { cn } from "@/app/utils/cn";
+import SearchInput from "@/components/shared/SearchInput";
 import { CATEGORY_LIST, getCategoryMeta } from "@/app/utils/categories";
 import {
   PRICE_PRESETS,
@@ -102,29 +103,15 @@ export default function ProductFiltersSheet({
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
               {/* Keyword */}
               <div className="space-y-2">
-                <label className="text-xs font-semibold text-[#11161e]">
+                <label className="text-xs font-semibold text-[#11161e] block">
                   Keyword
                 </label>
-                <div className="relative">
-                  <LuSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--c-muted)]" />
-                  <input
-                    type="text"
-                    value={filters.search}
-                    onChange={(e) => onFilterChange("search", e.target.value)}
-                    placeholder="Dress, kundan, organizer..."
-                    className="h-10 w-full rounded-sm border border-[var(--c-line-strong)] bg-white pl-10 pr-9 text-sm text-[#11161e] placeholder:text-[var(--c-muted)] focus:border-[#2563eb] focus:outline-none"
-                  />
-                  {filters.search && (
-                    <button
-                      type="button"
-                      onClick={() => onFilterChange("search", "")}
-                      aria-label="Clear search keyword"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-sm text-[var(--c-muted)] hover:text-[#11161e] cursor-pointer"
-                    >
-                      <LuX className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
+                <SearchInput
+                  value={filters.search}
+                  onChange={(value) => onFilterChange("search", value)}
+                  placeholder="Dress, kundan, organizer..."
+                  ariaLabel="Search keyword"
+                />
               </div>
 
               {/* Category */}

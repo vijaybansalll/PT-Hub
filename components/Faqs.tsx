@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { LuPlus } from "react-icons/lu";
+import StaggerTitle from "@/components/StaggerTitle";
 import { cn } from "@/app/utils/cn";
 
 interface FAQItem {
@@ -57,9 +58,10 @@ export default function Faqs() {
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
         <div className="lg:col-span-4">
-          <h2 className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.03em] text-[#11161e] lg:sticky lg:top-28">
-            Common questions.
-          </h2>
+          <StaggerTitle
+            text="Common questions."
+            className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.03em] text-[#11161e] lg:sticky lg:top-28"
+          />
           <p className="mt-4 text-sm sm:text-base text-[var(--c-muted)] max-w-xs leading-relaxed">
             Ordering, payments, dispatch updates, and how our video previews
             work.

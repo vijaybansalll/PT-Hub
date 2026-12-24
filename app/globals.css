@@ -216,8 +216,7 @@ html.lenis body {
   overscroll-behavior: contain;
 }
 
-/* Declarative motion gating (never hidden without JS or under reduced motion) */
-.motion [data-split],
+/* Keep headings readable at all times; GSAP handles the masked entrance */
 .motion [data-reveal] {
   visibility: hidden;
 }

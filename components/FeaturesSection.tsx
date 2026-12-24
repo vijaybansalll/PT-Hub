@@ -34,7 +34,7 @@ export default function FeaturesSection() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         <div className="lg:col-span-4">
           <h2
-            data-split="lines"
+            data-split="words"
             className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.03em] text-[#11161e] lg:sticky lg:top-28"
           >
             Built around seeing before buying.

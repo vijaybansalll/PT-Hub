@@ -3,7 +3,7 @@
 import { useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { LuHeart, LuArrowRight, LuSearch, LuX, LuTrash2 } from "react-icons/lu";
+import { LuHeart, LuArrowRight, LuTrash2 } from "react-icons/lu";
 import { toast } from "sonner";
 import { Product } from "@/app/data";
 import { useFavorites } from "@/app/hooks/useFavorites";
@@ -17,8 +17,11 @@ import {
 } from "@/app/utils/productFilters";
 import { cn } from "@/app/utils/cn";
 import Navbar from "@/components/Navbar";
-import ProductCard from "@/components/ProductCard";
+import StaggerTitle from "@/components/StaggerTitle";
 import FloatingContact from "@/components/FloatingContact";
+import ProductGrid from "@/components/shared/ProductGrid";
+import EmptyState from "@/components/shared/EmptyState";
+import SearchInput from "@/components/shared/SearchInput";
 
 const ProductModal = dynamic(() => import("@/components/ProductModal"), {
   ssr: false,
@@ -45,14 +48,16 @@ export default function FavoritesClient({
     [favoriteSet, initialProducts],
   );
 
-  const filteredFavorites = useMemo(() => {
-    return applyProductFilters(favoriteProducts, {
-      ...DEFAULT_PRODUCT_FILTERS,
-      search: searchQuery,
-      category: selectedCategory,
-      sortBy,
-    });
-  }, [favoriteProducts, searchQuery, selectedCategory, sortBy]);
+  const filteredFavorites = useMemo(
+    () =>
+      applyProductFilters(favoriteProducts, {
+        ...DEFAULT_PRODUCT_FILTERS,
+        search: searchQuery,
+        category: selectedCategory,
+        sortBy,
+      }),
+    [favoriteProducts, searchQuery, selectedCategory, sortBy],
+  );
 
   const totalWishlistValue = useMemo(
     () => favoriteProducts.reduce((sum, p) => sum + p.price, 0),
@@ -67,9 +72,7 @@ export default function FavoritesClient({
   const handleCloseModal = useCallback(() => setSelectedProduct(null), []);
 
   const handleToggleSelectedFavorite = useCallback(() => {
-    if (activeModalProduct) {
-      toggleFavorite(activeModalProduct.id);
-    }
+    if (activeModalProduct) toggleFavorite(activeModalProduct.id);
   }, [activeModalProduct, toggleFavorite]);
 
   const handleBuySelected = useCallback(() => {
@@ -93,9 +96,12 @@ export default function FavoritesClient({
       <section className="border-b border-[var(--c-line)] bg-[#efede6]">
         <div className="mx-auto max-w-[1440px] px-[var(--gutter)] py-10 sm:py-14 lg:py-16 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div>
-            <h1 className="font-display text-[clamp(2.4rem,5vw,4.2rem)] font-normal leading-[0.96] tracking-[-0.03em] text-[#11161e]">
-              Saved wishlist
-            </h1>
+            <StaggerTitle
+              as="h1"
+              immediate
+              text="Saved wishlist"
+              className="font-display text-[clamp(2.4rem,5vw,4.2rem)] font-normal leading-[0.96] tracking-[-0.03em] text-[#11161e]"
+            />
             <p className="mt-3 max-w-xl text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
               Dresses, artificial jewellery, and Chinese finds kept aside for
               your next WhatsApp order.
@@ -127,48 +133,31 @@ export default function FavoritesClient({
         className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] py-10 sm:py-14 flex-grow"
       >
         {favoriteProducts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-[var(--c-line-strong)] rounded-md bg-white/75 px-6">
-            <LuHeart className="h-8 w-8 text-[var(--c-muted)] mb-4" />
-            <h2 className="font-display text-3xl font-normal text-[#11161e]">
-              Nothing saved yet.
-            </h2>
-            <p className="mt-2 text-sm text-[var(--c-muted)] max-w-sm leading-relaxed">
-              Tap the heart on any dress, jewellery piece, or smart home item to
-              collect it here.
-            </p>
-            <Link
-              href="/products"
-              className="btn-flood mt-6 inline-flex items-center gap-2.5 rounded-sm bg-[#11161e] text-[#f6f5f1] px-6 py-3.5 text-sm font-medium [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
-            >
-              <span>Browse catalog</span>
-              <LuArrowRight className="btn-arrow h-4 w-4" />
-            </Link>
-          </div>
+          <EmptyState
+            icon={<LuHeart className="h-8 w-8" />}
+            title="Nothing saved yet."
+            description="Tap the heart on any dress, jewellery piece, or smart home item to collect it here."
+            actions={
+              <Link
+                href="/products"
+                className="btn-flood inline-flex items-center gap-2.5 rounded-sm bg-[#11161e] text-[#f6f5f1] px-6 py-3.5 text-sm font-medium [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
+              >
+                <span>Browse catalog</span>
+                <LuArrowRight className="btn-arrow h-4 w-4" />
+              </Link>
+            }
+          />
         ) : (
           <>
             <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-center md:justify-between border-b border-[var(--c-line)] pb-5">
               <div className="flex flex-col sm:flex-row gap-3 flex-1">
-                <div className="relative flex-1 sm:max-w-xs">
-                  <LuSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--c-muted)]" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Filter saved items..."
-                    aria-label="Search wishlist"
-                    className="h-10 w-full rounded-sm border border-[var(--c-line-strong)] bg-white pl-10 pr-9 text-sm text-[#11161e] placeholder:text-[var(--c-muted)] focus:border-[#2563eb] focus:outline-none"
-                  />
-                  {searchQuery && (
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery("")}
-                      aria-label="Clear search"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--c-muted)] hover:text-[#11161e] cursor-pointer"
-                    >
-                      <LuX className="h-3.5 w-3.5" />
-                    </button>
-                  )}
-                </div>
+                <SearchInput
+                  value={searchQuery}
+                  onChange={setSearchQuery}
+                  placeholder="Filter saved items..."
+                  ariaLabel="Search wishlist"
+                  className="flex-1 sm:max-w-xs"
+                />
 
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
                   {CATEGORY_LIST.map((cat) => {
@@ -221,34 +210,31 @@ export default function FavoritesClient({
             </div>
 
             {filteredFavorites.length === 0 ? (
-              <div className="rounded-md border border-dashed border-[var(--c-line-strong)] bg-white/75 py-16 px-6 text-center">
-                <p className="text-sm font-medium text-[#11161e]">
-                  No saved items match your current filter.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setSelectedCategory("All");
-                    setSortBy("default");
-                  }}
-                  className="mt-4 rounded-sm bg-[#11161e] px-5 py-2.5 text-xs font-semibold text-[#f6f5f1] hover:bg-[#2563eb] transition-colors cursor-pointer"
-                >
-                  Reset filters
-                </button>
-              </div>
+              <EmptyState
+                className="py-14"
+                title="No matching saved items."
+                description="No saved items match your current filter."
+                actions={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSelectedCategory("All");
+                      setSortBy("default");
+                    }}
+                    className="rounded-sm bg-[#11161e] px-5 py-2.5 text-xs font-semibold text-[#f6f5f1] hover:bg-[#2563eb] transition-colors cursor-pointer"
+                  >
+                    Reset filters
+                  </button>
+                }
+              />
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
-                {filteredFavorites.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    isFavorite={true}
-                    onToggleFavorite={toggleFavorite}
-                    onSelect={setSelectedProduct}
-                  />
-                ))}
-              </div>
+              <ProductGrid
+                products={filteredFavorites}
+                favoriteSet={favoriteSet}
+                onToggleFavorite={toggleFavorite}
+                onSelect={setSelectedProduct}
+              />
             )}
           </>
         )}

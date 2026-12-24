@@ -34,7 +34,7 @@ export default function HowItWorks() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 pb-10 sm:pb-14 border-b border-[var(--c-line)] items-end">
         <div className="lg:col-span-7">
           <h2
-            data-split="lines"
+            data-split="words"
             className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]"
           >
             From clip to doorstep in three steps.

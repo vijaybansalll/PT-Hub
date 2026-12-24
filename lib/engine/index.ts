@@ -1,6 +1,6 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { initScroll, resetScroll, startScroll, stopScroll } from "./scroll";
+import { initScroll, resetScroll, startScroll } from "./scroll";
 import { initReveals } from "./reveal";
 import { initCursor, initMagnetic } from "./interactions";
 import { prefersReducedMotion } from "./env";

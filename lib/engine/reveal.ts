@@ -27,6 +27,8 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
       if (s.done) return;
       const targets =
         type === "lines" ? self.lines : type === "words" ? self.words : self.chars;
+      const rect = el.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight * 0.95 && rect.bottom > 0;
       s.tween = gsap.from(targets, {
         yPercent: 108,
         duration: durations[type],
@@ -37,9 +39,10 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
         onComplete: () => {
           s.done = true;
         },
-        scrollTrigger: isIntro
-          ? undefined
-          : { trigger: el, start: "top 88%", once: true },
+        scrollTrigger:
+          isIntro || inView
+            ? undefined
+            : { trigger: el, start: "top 95%", once: true },
       });
       return s.tween;
     },

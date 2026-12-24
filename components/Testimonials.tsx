@@ -124,7 +124,7 @@ export default function Testimonials() {
     >
       <div className="mx-auto max-w-[1440px] px-[var(--gutter)] mb-10 sm:mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <h2
-          data-split="lines"
+          data-split="words"
           className="font-display text-[clamp(2rem,3.8vw,3.3rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]"
         >
           Voices from Barnala.

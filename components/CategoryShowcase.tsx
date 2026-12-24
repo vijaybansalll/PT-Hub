@@ -53,7 +53,7 @@ export default function CategoryShowcase() {
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 sm:pb-10 border-b border-[var(--c-line)]">
         <h2
-          data-split="lines"
+          data-split="words"
           className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]"
         >
           Three rooms, one counter.

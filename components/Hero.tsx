@@ -70,7 +70,7 @@ export default function Hero({
       {/* Centered, compact hero lockup */}
       <div className="relative z-20 mx-auto w-full max-w-2xl px-[var(--gutter)] text-center">
         <h1
-          data-split="lines"
+          data-split="words"
           data-intro
           className="font-display text-[clamp(2.25rem,5vw,4.25rem)] font-normal leading-[1.02] tracking-[-0.03em] text-[#f6f5f1]"
         >

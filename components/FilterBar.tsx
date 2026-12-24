@@ -3,11 +3,9 @@
 import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  LuSearch,
   LuSlidersHorizontal,
   LuChevronDown,
   LuCheck,
-  LuX,
   LuLayoutGrid,
   LuList,
   LuBookmark,
@@ -16,6 +14,7 @@ import {
 import { cn } from "@/app/utils/cn";
 import { getCategoryMeta } from "@/app/utils/categories";
 import { Product } from "@/app/data";
+import SearchInput from "@/components/shared/SearchInput";
 
 interface FilterBarProps {
   searchQuery: string;
@@ -110,27 +109,14 @@ export default function FilterBar({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           {/* Search Input */}
           <div className="relative flex-1 lg:max-w-md">
-            <LuSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--c-muted)] z-10" />
-            <input
-              type="text"
+            <SearchInput
               value={searchQuery}
+              onChange={setSearchQuery}
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setTimeout(() => setIsSearchFocused(false), 150)}
-              onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search dresses, jewellery, Chinese finds..."
-              aria-label="Search products"
-              className="pl-10 pr-9 rounded-sm h-10 text-sm bg-white border border-[var(--c-line-strong)] text-[#11161e] placeholder:text-[var(--c-muted)] focus:border-[#2563eb] focus:outline-none w-full transition-colors"
+              ariaLabel="Search products"
             />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => setSearchQuery("")}
-                aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-sm text-[var(--c-muted)] hover:text-[#11161e] cursor-pointer"
-              >
-                <LuX className="h-3.5 w-3.5" />
-              </button>
-            )}
 
             <AnimatePresence>
               {showSuggestions && (
