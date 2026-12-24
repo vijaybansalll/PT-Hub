@@ -1,5 +1,15 @@
+"use client";
+
+import { useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import { LuArrowRight, LuChevronDown } from "react-icons/lu";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { LuArrowRight } from "react-icons/lu";
+import { usePage } from "@/lib/engine/next";
+import { prefersReducedMotion } from "@/lib/engine";
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface HeroProps {
   title?: string;
@@ -7,66 +17,90 @@ interface HeroProps {
 }
 
 export default function Hero({
-  title = "Modern Style & Everyday Essentials",
-  description = "Explore curated women's dresses, artificial jewellery, and smart Chinese lifestyle products.",
+  title = "Modern style, honestly shown.",
+  description = "Dresses, jewellery, and smart home finds with real video previews.",
 }: HeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const mediaWrapRef = useRef<HTMLDivElement>(null);
+
+  usePage(() => {
+    if (prefersReducedMotion() || !sectionRef.current || !mediaWrapRef.current) {
+      return;
+    }
+
+    gsap.to(mediaWrapRef.current, {
+      yPercent: 10,
+      ease: "none",
+      scrollTrigger: {
+        trigger: sectionRef.current,
+        start: "top top",
+        end: "bottom top",
+        scrub: true,
+      },
+    });
+  });
+
   return (
     <section
+      ref={sectionRef}
       id="hero-section"
-      className="relative overflow-hidden bg-slate-950 min-h-[100svh] flex items-center pt-20 pb-20 sm:pt-28 sm:pb-24 md:pb-14"
+      className="relative overflow-hidden bg-[#11161e] min-h-[100svh] flex items-center justify-center"
     >
-      {/* Full-Bleed Sharp Background Video */}
-      <video
-        src="/hero-section.mp4"
-        poster="/assets/images/bg-hero.jpg"
-        autoPlay
-        loop
-        muted
-        playsInline
-        preload="metadata"
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-cover object-center"
-      />
-
-      {/* Subtle Top Edge Scrim for Transparent Navbar Legibility */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-slate-950/65 to-transparent" />
-
-      {/* Even, subtle tint keeps the centered copy readable without a visible hotspot */}
-      <div className="pointer-events-none absolute inset-0 z-10 bg-slate-950/35" />
-
-      <div className="relative z-20 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-xl text-center">
-          <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08] drop-shadow-[0_2px_12px_rgba(2,6,23,0.6)]">
-            {title}
-          </h1>
-
-          <p className="mx-auto mt-3 sm:mt-4 max-w-md text-xs sm:text-base md:text-lg text-slate-100/95 leading-relaxed drop-shadow-[0_1px_8px_rgba(2,6,23,0.55)]">
-            {description}
-          </p>
-
-          <div className="mt-5 sm:mt-7">
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 rounded-full bg-blue-600 hover:bg-blue-500 px-6 py-2.5 sm:px-8 sm:py-3.5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-slate-950/40 ring-1 ring-white/20 hover:scale-[1.02] active:scale-95 transition-all"
-            >
-              <span>Shop Collection</span>
-              <LuArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
+      {/* Single high-res daylight hero image with scroll parallax */}
+      <div
+        ref={mediaWrapRef}
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      >
+        <Image
+          src="/assets/images/bg-hero.jpg"
+          alt="Powder blue silk draped on sunlit marble with crystal pendant and earrings"
+          fill
+          loading="eager"
+          fetchPriority="high"
+          quality={80}
+          sizes="100vw"
+          className="object-cover object-center hero-media-drift"
+        />
       </div>
 
-      {/* Subtle Scroll Cue */}
-      <a
-        href="#storefront-main"
-        aria-label="Scroll to collections"
-        className="absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 inline-flex flex-col items-center gap-1 text-white/80 hover:text-white transition-colors"
-      >
-        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] drop-shadow">
-          Explore
-        </span>
-        <LuChevronDown className="h-4 w-4 animate-bounce" />
-      </a>
+      {/* Balanced contrast scrims */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#11161e]/60 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 z-10 bg-[#11161e]/42" />
+
+      {/* Centered, compact hero lockup */}
+      <div className="relative z-20 mx-auto w-full max-w-2xl px-[var(--gutter)] text-center">
+        <h1
+          data-split="lines"
+          data-intro
+          className="font-display text-[clamp(2.25rem,5vw,4.25rem)] font-normal leading-[1.02] tracking-[-0.03em] text-[#f6f5f1]"
+        >
+          {title}
+        </h1>
+
+        <p
+          data-reveal="up"
+          data-intro
+          data-delay="0.14"
+          className="mx-auto mt-3.5 sm:mt-4 max-w-md text-sm sm:text-base text-[#f6f5f1]/90 leading-relaxed font-light"
+        >
+          {description}
+        </p>
+
+        <div
+          data-reveal="up"
+          data-intro
+          data-delay="0.24"
+          className="mt-6 sm:mt-7 flex justify-center"
+        >
+          <Link
+            href="/products"
+            className="btn-flood inline-flex items-center gap-2.5 rounded-sm bg-[#f6f5f1] text-[#11161e] px-6 py-3 text-sm font-semibold tracking-[-0.01em] [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
+          >
+            <span>Shop collection</span>
+            <LuArrowRight className="btn-arrow h-4 w-4" />
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

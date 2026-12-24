@@ -1,67 +1,123 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
-import {
-  PiDressDuotone,
-  PiSketchLogoDuotone,
-  PiMagicWandDuotone,
-} from "react-icons/pi";
+import { LuArrowUpRight } from "react-icons/lu";
 import { cn } from "@/app/utils/cn";
 
-interface CategoryCardItem {
-  key: string;
+interface WorldPanel {
+  key: "Dresses" | "Jewellery" | "Utilities";
   title: string;
+  subtitle: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  iconColorClass: string;
+  image: string;
+  alt: string;
 }
 
-const SHOWCASE_CATEGORIES: CategoryCardItem[] = [
+const WORLDS: WorldPanel[] = [
   {
     key: "Dresses",
     title: "Dresses",
+    subtitle: "",
     href: "/products?category=Dresses",
-    icon: PiDressDuotone,
-    iconColorClass: "text-blue-600",
+    image: "/assets/images/bg-dresses.jpg",
+    alt: "Sunlit showroom racks of pastel blue, ivory, and blush dresses",
   },
   {
     key: "Jewellery",
     title: "Jewellery",
+    subtitle: "",
     href: "/products?category=Jewellery",
-    icon: PiSketchLogoDuotone,
-    iconColorClass: "text-indigo-600",
+    image: "/assets/images/bg-jewellery.jpg",
+    alt: "Layered kundan and pearl necklace set laid on blue and ivory silk",
   },
   {
     key: "Utilities",
-    title: "Utilities",
+    title: "Chinese Finds",
+    subtitle: "",
     href: "/products?category=Utilities",
-    icon: PiMagicWandDuotone,
-    iconColorClass: "text-sky-600",
+    image: "/assets/images/bg-chinese-finds.jpg",
+    alt: "Minimalist frosted canisters and slate organizers on a sunlit table",
   },
 ];
 
 export default function CategoryShowcase() {
+  const [activeKey, setActiveKey] = useState<WorldPanel["key"]>("Dresses");
+
   return (
     <section
-      aria-label="Product Categories"
-      className="mx-auto max-w-2xl px-3.5 sm:px-6 pt-5 sm:pt-8 pb-2 sm:pb-4"
+      id="three-worlds"
+      aria-label="Three curated collections"
+      className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] pt-16 sm:pt-24 lg:pt-28 pb-8 sm:pb-12"
     >
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
-        {SHOWCASE_CATEGORIES.map((item) => {
-          const Icon = item.icon;
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 sm:pb-10 border-b border-[var(--c-line)]">
+        <h2
+          data-split="lines"
+          className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]"
+        >
+          Three rooms, one counter.
+        </h2>
+        <p className="max-w-md text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
+          Move through each collection and open any piece to inspect its real
+          video preview before ordering.
+        </p>
+      </div>
+
+      {/* Single DOM list: stacked/grid on mobile & tablet, expanding triptych on desktop */}
+      <div
+        className="mt-6 lg:mt-8 grid grid-cols-1 sm:grid-cols-3 lg:flex lg:h-[540px] gap-4"
+        onMouseLeave={() => setActiveKey("Dresses")}
+      >
+        {WORLDS.map((world) => {
+          const isActive = activeKey === world.key;
           return (
             <Link
-              key={item.key}
-              href={item.href}
-              className="group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-2xl bg-white border border-slate-200/75 px-3 py-4 sm:px-6 sm:py-6 shadow-[0_4px_18px_rgba(15,23,42,0.05)] hover:shadow-[0_8px_26px_rgba(37,99,235,0.12)] hover:border-blue-300 transition-all duration-200"
+              key={world.key}
+              href={world.href}
+              data-cursor="Open"
+              onMouseEnter={() => setActiveKey(world.key)}
+              onFocus={() => setActiveKey(world.key)}
+              className={cn(
+                "group relative aspect-[4/3] sm:aspect-[3/4] lg:aspect-auto lg:h-full overflow-hidden rounded-md bg-[#11161e] flex flex-col justify-end transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-offset-4",
+                isActive ? "lg:flex-[1.8]" : "lg:flex-[0.95]",
+              )}
             >
-              <Icon
+              <Image
+                src={world.image}
+                alt={world.alt}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 33vw, 50vw"
                 className={cn(
-                  "h-9 w-9 sm:h-12 sm:w-12 transition-transform duration-200 group-hover:scale-110",
-                  item.iconColorClass,
+                  "object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  isActive ? "lg:scale-[1.03]" : "lg:scale-100",
                 )}
               />
-              <span className="text-xs sm:text-base font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
-                {item.title}
-              </span>
+              <div
+                className={cn(
+                  "pointer-events-none absolute inset-0 bg-gradient-to-t from-[#11161e]/84 via-[#11161e]/22 to-transparent transition-opacity duration-500",
+                  isActive ? "opacity-100" : "opacity-85",
+                )}
+              />
+
+              <div className="relative z-10 p-5 lg:p-7 xl:p-9 text-[#f6f5f1]">
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="font-display text-2xl lg:text-3xl xl:text-4xl leading-[1.03] tracking-[-0.025em]">
+                    {world.title}
+                  </h3>
+                  <span
+                    className={cn(
+                      "inline-flex h-9 w-9 lg:h-11 lg:w-11 shrink-0 items-center justify-center rounded-sm border border-white/30 bg-white/10 text-white backdrop-blur-xs transition-all duration-300",
+                      isActive
+                        ? "lg:bg-[#f6f5f1] lg:text-[#11161e] lg:border-transparent"
+                        : "group-hover:bg-[#f6f5f1] group-hover:text-[#11161e]",
+                    )}
+                    aria-hidden="true"
+                  >
+                    <LuArrowUpRight className="h-4 w-4 lg:h-5 lg:w-5" />
+                  </span>
+                </div>
+              </div>
             </Link>
           );
         })}

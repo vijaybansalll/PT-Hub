@@ -3,17 +3,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  LuX,
-  LuSearch,
-  LuRotateCcw,
-  LuSlidersHorizontal,
-  LuSparkles,
-  LuTrendingUp,
-  LuStar,
-  LuLayers,
-  LuIndianRupee,
-} from "react-icons/lu";
+import { LuX, LuSearch, LuRotateCcw, LuStar } from "react-icons/lu";
 import { cn } from "@/app/utils/cn";
 import { CATEGORY_LIST, getCategoryMeta } from "@/app/utils/categories";
 import {
@@ -24,7 +14,6 @@ import {
   ProductSortKey,
   formatPriceRangeLabel,
 } from "@/app/utils/productFilters";
-import { Button } from "@/components/ui/button";
 
 interface ProductFiltersSheetProps {
   open: boolean;
@@ -65,75 +54,72 @@ export default function ProductFiltersSheet({
     <AnimatePresence>
       {open && (
         <div
-          className="fixed inset-0 z-[80] flex justify-end"
+          key="filters-sheet-root"
+          className="fixed inset-0 z-[80] flex justify-end pointer-events-none"
           role="dialog"
           aria-modal="true"
           aria-label="Filter Products"
         >
-          {/* Backdrop */}
+          {/* Backdrop drops pointer events immediately on close */}
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+            animate={{ opacity: 1, pointerEvents: "auto" }}
+            exit={{ opacity: 0, pointerEvents: "none" }}
+            transition={{ duration: 0.22 }}
             onClick={() => onOpenChange(false)}
-            className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#11161e]/55 backdrop-blur-xs"
           />
 
-          {/* Slide-over Drawer Panel */}
+          {/* Interruptible Spring Slide-over Drawer */}
           <motion.aside
             initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 32, stiffness: 320 }}
-            className="relative z-10 flex h-full w-full sm:max-w-md flex-col bg-white shadow-2xl border-l border-slate-200"
+            animate={{ x: 0, pointerEvents: "auto" }}
+            exit={{ x: "100%", pointerEvents: "none" }}
+            transition={{ type: "spring", damping: 34, stiffness: 340, mass: 0.9 }}
+            className="relative z-10 flex h-full w-full sm:max-w-md flex-col bg-[#f6f5f1] shadow-2xl border-l border-[var(--c-line)]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                  <LuSlidersHorizontal className="h-4 w-4" />
-                </div>
-                <div>
-                  <h2 className="font-display text-lg font-bold text-slate-900 leading-tight">
-                    Filter Products
-                  </h2>
-                  <p className="text-[11px] text-slate-500">
-                    Refine by category, price, rating &amp; status
-                  </p>
-                </div>
+            <div className="flex items-center justify-between border-b border-[var(--c-line)] bg-white px-6 py-5">
+              <div>
+                <h2 className="font-display text-2xl font-normal text-[#11161e] leading-none">
+                  Refine catalog
+                </h2>
+                <p className="text-xs text-[var(--c-muted)] mt-1.5 tabular-nums">
+                  {filteredCount} matching items
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => onOpenChange(false)}
                 aria-label="Close filters"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
+                className="flex h-9 w-9 items-center justify-center rounded-sm border border-[var(--c-line-strong)] bg-white text-[#11161e] hover:bg-[#11161e] hover:text-white transition-colors cursor-pointer"
               >
                 <LuX className="h-4 w-4" />
               </button>
             </div>
 
-            {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto px-5 py-4 space-y-5">
-              {/* Keyword Search */}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-800">
-                  Search Keyword
+            {/* Body */}
+            <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
+              {/* Keyword */}
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-[#11161e]">
+                  Keyword
                 </label>
                 <div className="relative">
-                  <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                  <LuSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--c-muted)]" />
                   <input
                     type="text"
                     value={filters.search}
                     onChange={(e) => onFilterChange("search", e.target.value)}
-                    placeholder="Dress, kundan, organizer, ID..."
-                    className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pl-9 pr-9 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500 transition-colors"
+                    placeholder="Dress, kundan, organizer..."
+                    className="h-10 w-full rounded-sm border border-[var(--c-line-strong)] bg-white pl-10 pr-9 text-sm text-[#11161e] placeholder:text-[var(--c-muted)] focus:border-[#2563eb] focus:outline-none"
                   />
                   {filters.search && (
                     <button
                       type="button"
                       onClick={() => onFilterChange("search", "")}
                       aria-label="Clear search keyword"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-sm text-[var(--c-muted)] hover:text-[#11161e] cursor-pointer"
                     >
                       <LuX className="h-3.5 w-3.5" />
                     </button>
@@ -141,11 +127,10 @@ export default function ProductFiltersSheet({
                 </div>
               </div>
 
-              {/* Category Selection */}
-              <div className="space-y-2 border-t border-slate-100 pt-4">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                  <LuLayers className="h-3.5 w-3.5 text-blue-600" />
-                  Category
+              {/* Category */}
+              <div className="space-y-2.5 border-t border-[var(--c-line)] pt-5">
+                <label className="text-xs font-semibold text-[#11161e] block">
+                  Collection
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {CATEGORY_LIST.map((cat) => {
@@ -157,15 +142,15 @@ export default function ProductFiltersSheet({
                         type="button"
                         onClick={() => onFilterChange("category", cat)}
                         className={cn(
-                          "h-9 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer text-left flex items-center gap-2",
+                          "h-10 rounded-sm border px-3 text-xs font-medium transition-colors cursor-pointer text-left flex items-center gap-2",
                           active
-                            ? "border-blue-600 bg-blue-600 text-white shadow-sm shadow-blue-600/20"
-                            : "border-slate-200 bg-white text-slate-700 hover:bg-blue-50/70 hover:border-blue-200",
+                            ? "border-[#11161e] bg-[#11161e] text-[#f6f5f1]"
+                            : "border-[var(--c-line-strong)] bg-white text-[#11161e] hover:border-[#2563eb]",
                         )}
                       >
                         <span
                           className={cn(
-                            "h-2 w-2 rounded-full",
+                            "h-1.5 w-1.5 rounded-full",
                             active ? "bg-white" : meta.dotClass,
                           )}
                         />
@@ -176,19 +161,17 @@ export default function ProductFiltersSheet({
                 </div>
               </div>
 
-              {/* Price Range */}
-              <div className="space-y-2.5 border-t border-slate-100 pt-4">
-                <div className="flex items-center justify-between gap-2">
-                  <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                    <LuIndianRupee className="h-3.5 w-3.5 text-blue-600" />
-                    Price Range
+              {/* Price */}
+              <div className="space-y-3 border-t border-[var(--c-line)] pt-5">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-semibold text-[#11161e]">
+                    Price range
                   </label>
-                  <span className="text-[11px] font-bold text-blue-700 tabular-nums">
+                  <span className="text-xs font-semibold text-[#2563eb] tabular-nums">
                     {formatPriceRangeLabel(filters.minPrice, filters.maxPrice)}
                   </span>
                 </div>
 
-                {/* Preset buttons */}
                 <div className="flex flex-wrap gap-1.5">
                   {PRICE_PRESETS.map((preset) => {
                     const isSelected =
@@ -203,10 +186,10 @@ export default function ProductFiltersSheet({
                           onFilterChange("maxPrice", preset.max);
                         }}
                         className={cn(
-                          "rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors cursor-pointer",
+                          "rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                           isSelected
-                            ? "border-blue-600 bg-blue-600 text-white"
-                            : "border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300 hover:text-slate-900",
+                            ? "border-[#2563eb] bg-[#2563eb] text-white"
+                            : "border-[var(--c-line-strong)] bg-white text-[#11161e] hover:border-[#2563eb]",
                         )}
                       >
                         {preset.label}
@@ -215,11 +198,10 @@ export default function ProductFiltersSheet({
                   })}
                 </div>
 
-                {/* Custom Min / Max Inputs */}
-                <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <div className="grid grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label className="block text-[10px] font-medium text-slate-500 mb-1">
-                      Min Price (₹)
+                    <label className="block text-xs text-[var(--c-muted)] mb-1">
+                      Min (₹)
                     </label>
                     <input
                       type="number"
@@ -234,12 +216,12 @@ export default function ProductFiltersSheet({
                           Number.isFinite(val) && val > 0 ? val : 0,
                         );
                       }}
-                      className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="h-9 w-full rounded-sm border border-[var(--c-line-strong)] bg-white px-3 text-xs text-[#11161e] tabular-nums focus:border-[#2563eb] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-medium text-slate-500 mb-1">
-                      Max Price (₹)
+                    <label className="block text-xs text-[var(--c-muted)] mb-1">
+                      Max (₹)
                     </label>
                     <input
                       type="number"
@@ -258,17 +240,17 @@ export default function ProductFiltersSheet({
                           Number.isFinite(val) && val > 0 ? val : null,
                         );
                       }}
-                      className="h-9 w-full rounded-lg border border-slate-200 bg-white px-3 text-xs text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="h-9 w-full rounded-sm border border-[var(--c-line-strong)] bg-white px-3 text-xs text-[#11161e] tabular-nums focus:border-[#2563eb] focus:outline-none"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Minimum Rating */}
-              <div className="space-y-2 border-t border-slate-100 pt-4">
-                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                  <LuStar className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
-                  Minimum Rating
+              {/* Rating */}
+              <div className="space-y-2.5 border-t border-[var(--c-line)] pt-5">
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-[#11161e]">
+                  <LuStar className="h-3.5 w-3.5 fill-[#8b6d43] text-[#8b6d43]" />
+                  Minimum rating
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {RATING_OPTIONS.map((opt) => {
@@ -279,10 +261,10 @@ export default function ProductFiltersSheet({
                         type="button"
                         onClick={() => onFilterChange("minRating", opt.value)}
                         className={cn(
-                          "h-9 rounded-xl border px-3 text-xs font-semibold transition-all cursor-pointer",
+                          "h-9 rounded-sm border px-3 text-xs font-medium transition-colors cursor-pointer",
                           active
-                            ? "border-amber-500 bg-amber-50 text-amber-900 shadow-2xs"
-                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                            ? "border-[#8b6d43] bg-[#f5efe6] text-[#6d532d]"
+                            : "border-[var(--c-line-strong)] bg-white text-[#11161e] hover:border-[#8b6d43]",
                         )}
                       >
                         {opt.label}
@@ -292,127 +274,104 @@ export default function ProductFiltersSheet({
                 </div>
               </div>
 
-              {/* Status Toggles */}
-              <div className="space-y-2.5 border-t border-slate-100 pt-4">
-                <label className="text-xs font-semibold text-slate-800 block">
+              {/* Highlights */}
+              <div className="space-y-2.5 border-t border-[var(--c-line)] pt-5">
+                <label className="text-xs font-semibold text-[#11161e] block">
                   Highlights
                 </label>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={filters.newOnly}
-                  onClick={() => onFilterChange("newOnly", !filters.newOnly)}
-                  className={cn(
-                    "w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 transition-colors cursor-pointer",
-                    filters.newOnly
-                      ? "border-blue-300 bg-blue-50/70"
-                      : "border-slate-200 bg-white hover:bg-slate-50",
-                  )}
-                >
-                  <span className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                    <LuSparkles className="h-4 w-4 text-blue-600" />
-                    New Arrivals Only
-                  </span>
-                  <span
+                {[
+                  {
+                    label: "New arrivals only",
+                    checked: filters.newOnly,
+                    onToggle: () => onFilterChange("newOnly", !filters.newOnly),
+                  },
+                  {
+                    label: "Bestsellers only",
+                    checked: filters.popularOnly,
+                    onToggle: () =>
+                      onFilterChange("popularOnly", !filters.popularOnly),
+                  },
+                ].map((toggle) => (
+                  <button
+                    key={toggle.label}
+                    type="button"
+                    role="switch"
+                    aria-checked={toggle.checked}
+                    onClick={toggle.onToggle}
                     className={cn(
-                      "relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors",
-                      filters.newOnly ? "bg-blue-600" : "bg-slate-300",
+                      "w-full flex items-center justify-between rounded-sm border px-4 py-3 transition-colors cursor-pointer",
+                      toggle.checked
+                        ? "border-[#2563eb] bg-[#eff6ff]"
+                        : "border-[var(--c-line-strong)] bg-white hover:border-[#2563eb]",
                     )}
                   >
+                    <span className="text-xs font-medium text-[#11161e]">
+                      {toggle.label}
+                    </span>
                     <span
                       className={cn(
-                        "inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform mt-0.5",
-                        filters.newOnly ? "translate-x-4.5" : "translate-x-0.5",
+                        "relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors duration-200",
+                        toggle.checked ? "bg-[#2563eb]" : "bg-[#11161e]/20",
                       )}
-                    />
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={filters.popularOnly}
-                  onClick={() =>
-                    onFilterChange("popularOnly", !filters.popularOnly)
-                  }
-                  className={cn(
-                    "w-full flex items-center justify-between rounded-xl border px-3.5 py-2.5 transition-colors cursor-pointer",
-                    filters.popularOnly
-                      ? "border-amber-300 bg-amber-50/70"
-                      : "border-slate-200 bg-white hover:bg-slate-50",
-                  )}
-                >
-                  <span className="flex items-center gap-2 text-xs font-semibold text-slate-800">
-                    <LuTrendingUp className="h-4 w-4 text-amber-600" />
-                    Bestsellers Only
-                  </span>
-                  <span
-                    className={cn(
-                      "relative inline-flex h-5 w-9 shrink-0 rounded-full transition-colors",
-                      filters.popularOnly ? "bg-amber-500" : "bg-slate-300",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform mt-0.5",
-                        filters.popularOnly
-                          ? "translate-x-4.5"
-                          : "translate-x-0.5",
-                      )}
-                    />
-                  </span>
-                </button>
+                    >
+                      <span
+                        className={cn(
+                          "inline-block h-4 w-4 rounded-full bg-white shadow transition-transform duration-200 mt-0.5",
+                          toggle.checked ? "translate-x-4.5" : "translate-x-0.5",
+                        )}
+                      />
+                    </span>
+                  </button>
+                ))}
               </div>
 
-              {/* Sort Order */}
-              <div className="space-y-2 border-t border-slate-100 pt-4">
-                <label className="text-xs font-semibold text-slate-800 block">
-                  Sort Order
+              {/* Sort */}
+              <div className="space-y-2.5 border-t border-[var(--c-line)] pt-5">
+                <label className="text-xs font-semibold text-[#11161e] block">
+                  Sort order
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
-                  {(Object.entries(SORT_LABELS) as [ProductSortKey, string][]).map(
-                    ([key, label]) => {
-                      const active = filters.sortBy === key;
-                      return (
-                        <button
-                          key={key}
-                          type="button"
-                          onClick={() => onFilterChange("sortBy", key)}
-                          className={cn(
-                            "rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer text-left truncate",
-                            active
-                              ? "border-blue-600 bg-blue-600 text-white"
-                              : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
-                          )}
-                        >
-                          {label}
-                        </button>
-                      );
-                    },
-                  )}
+                  {(
+                    Object.entries(SORT_LABELS) as [ProductSortKey, string][]
+                  ).map(([key, label]) => {
+                    const active = filters.sortBy === key;
+                    return (
+                      <button
+                        key={key}
+                        type="button"
+                        onClick={() => onFilterChange("sortBy", key)}
+                        className={cn(
+                          "rounded-sm border px-3 py-2 text-xs font-medium transition-colors cursor-pointer text-left truncate",
+                          active
+                            ? "border-[#11161e] bg-[#11161e] text-white"
+                            : "border-[var(--c-line-strong)] bg-white text-[#11161e] hover:border-[#2563eb]",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
 
-            {/* Sticky Footer */}
-            <div className="border-t border-slate-200 bg-slate-50/80 px-5 py-3.5 flex items-center gap-2.5">
-              <Button
+            {/* Footer */}
+            <div className="border-t border-[var(--c-line)] bg-white px-6 py-4 flex items-center gap-3">
+              <button
                 type="button"
-                variant="outline"
                 onClick={onReset}
-                className="flex-1 h-10 rounded-full text-xs font-semibold border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
+                className="flex-1 h-11 inline-flex items-center justify-center gap-2 rounded-sm border border-[var(--c-line-strong)] bg-white text-xs font-semibold text-[#11161e] hover:bg-[#efede6] transition-colors cursor-pointer"
               >
-                <LuRotateCcw className="h-3.5 w-3.5 mr-1.5" />
-                Reset All
-              </Button>
-              <Button
+                <LuRotateCcw className="h-3.5 w-3.5" />
+                Reset
+              </button>
+              <button
                 type="button"
                 onClick={() => onOpenChange(false)}
-                className="flex-[1.5] h-10 rounded-full text-xs font-bold bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white shadow-md shadow-blue-600/20 cursor-pointer border-0"
+                className="flex-[1.6] h-11 rounded-sm bg-[#11161e] text-[#f6f5f1] text-xs font-semibold hover:bg-[#2563eb] transition-colors cursor-pointer tabular-nums"
               >
-                Apply Filters ({filteredCount}{" "}
-                {filteredCount === 1 ? "Match" : "Matches"})
-              </Button>
+                Show {filteredCount} items
+              </button>
             </div>
           </motion.aside>
         </div>

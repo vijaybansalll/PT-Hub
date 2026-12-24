@@ -1,8 +1,5 @@
-"use client";
-
-import React from "react";
 import Image from "next/image";
-import { LuSparkles, LuPhone, LuMessageCircle } from "react-icons/lu";
+import { LuArrowRight, LuPhone, LuMessageCircle } from "react-icons/lu";
 
 interface CtaProps {
   title?: string;
@@ -10,60 +7,60 @@ interface CtaProps {
 }
 
 export default function Cta({
-  title = "Looking for a Specific Dress, Jewellery Set, or Smart Find?",
-  description = "Message our team directly on WhatsApp for personal styling recommendations, close-up product videos, and early access to new arrivals.",
+  title = "Looking for a specific piece or extra clip?",
+  description = "Message our Barnala counter directly on WhatsApp for sizing help, close-up videos, and first notice when new arrivals land.",
 }: CtaProps) {
   const phone = process.env.CONTACT_PHONE || "+91 78890 28597";
   const whatsapp = process.env.CONTACT_WHATSAPP || "917889028597";
   const cleanPhone = phone.replace(/\s+/g, "");
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-3.5 sm:px-6 lg:px-8 pb-8 sm:pb-14 pt-2 sm:pt-4 font-sans">
-      <div className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-blue-800/30 px-4 py-7 sm:px-12 sm:py-14 text-center shadow-xl shadow-blue-950/15">
-        {/* Contextual Background Photo */}
-        <Image
-          src="/assets/images/bg-hero.jpg"
-          alt="PT Hub curated boutique concierge"
-          fill
-          quality={70}
-          sizes="(max-width: 1024px) 100vw, 1024px"
-          className="object-cover object-center"
-        />
+    <section
+      aria-label="Direct WhatsApp concierge"
+      className="relative w-full overflow-hidden bg-[#11161e] text-[#f6f5f1]"
+    >
+      <Image
+        src="/assets/images/bg-hero.jpg"
+        alt="PT Hub silk and marble counter"
+        fill
+        quality={70}
+        sizes="100vw"
+        className="object-cover object-center opacity-35"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#11161e]/94 via-[#11161e]/86 to-[#11161e]/72" />
 
-        {/* Deep Professional Blue Overlay */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-slate-900/88 via-blue-950/84 to-indigo-950/88" />
-
-        <div className="relative z-10 flex flex-col items-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-sky-100 border border-white/20">
-            <LuSparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-sky-300" />
-            <span>Personal Boutique Concierge</span>
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-[var(--gutter)] py-20 sm:py-28 lg:py-32">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+          <div className="lg:col-span-7">
+            <h2
+              data-split="lines"
+              className="font-display text-[clamp(2.15rem,4.6vw,4.1rem)] leading-[0.98] tracking-[-0.03em] text-[#f6f5f1]"
+            >
+              {title}
+            </h2>
+            <p className="mt-5 max-w-xl text-base sm:text-lg text-[#f6f5f1]/80 leading-relaxed font-light">
+              {description}
+            </p>
           </div>
 
-          <h2 className="mt-3 sm:mt-4 max-w-2xl font-display font-bold text-xl sm:text-4xl text-white tracking-tight leading-tight">
-            {title}
-          </h2>
-
-          <p className="mt-2 sm:mt-3 max-w-xl text-xs sm:text-sm md:text-base text-blue-100/90 leading-relaxed">
-            {description}
-          </p>
-
-          <div className="mt-5 sm:mt-7 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          <div className="lg:col-span-5 flex flex-wrap lg:justify-end items-center gap-3.5">
             <a
               href={`https://wa.me/${whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-400 hover:to-indigo-400 px-5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-bold text-white shadow-lg shadow-blue-950/30 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
+              className="btn-flood inline-flex items-center gap-2.5 rounded-sm bg-[#f6f5f1] text-[#11161e] px-6 py-3.5 sm:px-7 sm:py-4 text-sm font-semibold [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
             >
-              <LuMessageCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <LuMessageCircle className="h-4 w-4" />
               <span>Chat on WhatsApp</span>
+              <LuArrowRight className="btn-arrow h-4 w-4" />
             </a>
 
             <a
               href={`tel:${cleanPhone}`}
-              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/95 hover:bg-blue-50 px-5 py-2.5 sm:px-6 sm:py-3 text-xs sm:text-sm font-semibold text-slate-900 shadow-xs active:scale-95 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-sm border border-white/30 px-6 py-3.5 sm:px-7 sm:py-4 text-sm font-medium text-[#f6f5f1] hover:bg-white/10 transition-colors"
             >
-              <LuPhone className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-600" />
-              <span>Call Support</span>
+              <LuPhone className="h-4 w-4" />
+              <span>{phone}</span>
             </a>
           </div>
         </div>

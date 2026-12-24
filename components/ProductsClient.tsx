@@ -13,7 +13,6 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import {
   LuSearch,
-  LuSparkles,
   LuX,
   LuSlidersHorizontal,
   LuRotateCcw,
@@ -36,7 +35,6 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 import { Product } from "@/app/data";
-import { Button } from "@/components/ui/button";
 import { CATEGORY_LIST, getCategoryMeta } from "@/app/utils/categories";
 import {
   DEFAULT_PRODUCT_FILTERS,
@@ -73,13 +71,6 @@ const SaveSearchDialog = dynamic(
   { ssr: false },
 );
 
-const CATEGORY_BACKDROPS: Record<string, string> = {
-  All: "/assets/images/bg-hero.jpg",
-  Dresses: "/assets/images/bg-dresses.jpg",
-  Jewellery: "/assets/images/bg-jewellery.jpg",
-  Utilities: "/assets/images/bg-chinese-finds.jpg",
-};
-
 const PAGE_SIZE_OPTIONS = [12, 16, 24, 32];
 
 interface ActiveChip {
@@ -105,7 +96,6 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
     filters: parseProductFilterParams(searchParams),
   }));
 
-  // Reset from URL only when navigation changes searchParams externally
   const filters =
     filterState.sourceParams === paramsKey
       ? filterState.filters
@@ -132,15 +122,13 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
           prev.sourceParams === paramsKey
             ? prev.filters
             : parseProductFilterParams(searchParams);
-        const nextFilters = updater(current);
-        return { sourceParams: paramsKey, filters: nextFilters };
+        return { sourceParams: paramsKey, filters: updater(current) };
       });
       setCurrentPage(1);
     },
     [paramsKey, searchParams],
   );
 
-  // Sync active filters to URL for shareable catalog links
   useEffect(() => {
     if (typeof window === "undefined") return;
     const query = buildProductFilterQuery(filters);
@@ -191,7 +179,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
   const handleApplySavedSearch = useCallback(
     (item: SavedSearchItem) => {
       updateFilters(() => ({ ...item.filters }));
-      toast.success(`Applied "${item.name}"`);
+      toast.success(`Applied "${item.name}".`);
     },
     [updateFilters],
   );
@@ -199,7 +187,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
   const handleSaveCurrentSearch = useCallback(
     (name: string) => {
       saveSearch(name, filters);
-      toast.success(`Saved search "${name}"`);
+      toast.success(`Saved search "${name}".`);
     },
     [saveSearch, filters],
   );
@@ -358,8 +346,6 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
   }, [totalPages, safePage]);
 
   const activeMeta = getCategoryMeta(filters.category);
-  const backdropSrc =
-    CATEGORY_BACKDROPS[filters.category] || "/assets/images/bg-hero.jpg";
 
   const canWidenPrice = filters.minPrice > 0 || filters.maxPrice !== null;
   const canRelaxFilters =
@@ -383,7 +369,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
   }, [selectedProduct]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 font-sans flex flex-col animate-fade-in">
+    <div className="min-h-screen bg-[var(--c-bg)] text-[var(--c-fg)] font-sans flex flex-col">
       <Navbar
         selectedCategory={filters.category}
         setSelectedCategory={handleCategoryChange}
@@ -391,32 +377,30 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         favoritesCount={favorites.length}
       />
 
-      {/* Contextual Category Hero Header */}
-      <section className="relative overflow-hidden pt-5 pb-4 sm:pt-14 sm:pb-10 border-b border-blue-100/80">
-        <div className="pointer-events-none absolute inset-0 -z-20">
-          <Image
-            src={backdropSrc}
-            alt={activeMeta.label}
-            fill
-            priority
-            quality={70}
-            sizes="100vw"
-            className="object-cover object-center opacity-45"
-          />
-        </div>
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-white/85 via-blue-50/80 to-slate-50/95" />
-
-        <div className="mx-auto max-w-3xl px-3.5 sm:px-6 lg:px-8 text-center flex flex-col items-center justify-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 shadow-2xs mb-2 sm:mb-3">
-            <LuSparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-blue-600" />
-            <span>{activeMeta.tagline}</span>
+      {/* Editorial Collection Header */}
+      <section className="relative overflow-hidden border-b border-[var(--c-line)] bg-[#efede6]">
+        <div className="mx-auto max-w-[1440px] px-[var(--gutter)] grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div className="lg:col-span-7 py-10 sm:py-14 lg:py-16">
+            <h1 className="font-display text-[clamp(2.4rem,5vw,4.5rem)] font-normal leading-[0.96] tracking-[-0.03em] text-[#11161e]">
+              {activeMeta.label}
+            </h1>
+            <p className="mt-3 max-w-xl text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
+              {activeMeta.description}
+            </p>
           </div>
-          <h1 className="font-display text-2xl sm:text-5xl font-bold tracking-tight text-slate-900">
-            {activeMeta.label}
-          </h1>
-          <p className="mt-1.5 sm:mt-2 max-w-xl text-xs sm:text-sm md:text-base text-slate-600 mx-auto">
-            {activeMeta.description}
-          </p>
+
+          <div className="hidden lg:block lg:col-span-5 relative h-52 overflow-hidden rounded-t-sm">
+            <Image
+              src={activeMeta.image}
+              alt={activeMeta.label}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              quality={75}
+              sizes="42vw"
+              className="object-cover object-center transition-all duration-500"
+            />
+          </div>
         </div>
       </section>
 
@@ -440,14 +424,9 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         onClearAll={handleResetFilters}
       />
 
-      {/* Quick Presets, Saved Searches & Active Filter Chips */}
-      <div className="mx-auto w-full max-w-7xl px-3.5 sm:px-6 lg:px-8 space-y-2.5 pt-1 pb-2">
-        {/* Preset Pills */}
+      {/* Quick Presets, Saved Searches & Active Chips */}
+      <div className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] space-y-2.5 pt-1 pb-4">
         <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-          <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
-            <LuSparkles className="h-3 w-3 text-blue-600" />
-            Quick:
-          </span>
           {QUICK_SEARCH_PRESETS.map((preset) => {
             const active = isPresetActive(preset.id);
             return (
@@ -456,10 +435,10 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
                 type="button"
                 onClick={() => applyPreset(preset.id)}
                 className={cn(
-                  "shrink-0 rounded-full border px-3 py-1 text-[11px] sm:text-xs font-semibold transition-all cursor-pointer",
+                  "shrink-0 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                   active
-                    ? "border-blue-600 bg-blue-600 text-white shadow-xs"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700",
+                    ? "border-[#2563eb] bg-[#2563eb] text-white"
+                    : "border-[var(--c-line)] bg-white text-[#11161e] hover:border-[#2563eb]",
                 )}
               >
                 {preset.label}
@@ -468,17 +447,16 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
           })}
         </div>
 
-        {/* Saved Searches Row */}
         {savedSearches.length > 0 && (
           <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
-            <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">
-              <LuBookmark className="h-3 w-3 text-indigo-500" />
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-[var(--c-muted)] mr-1">
+              <LuBookmark className="h-3.5 w-3.5 text-[#2563eb]" />
               Saved:
             </span>
             {savedSearches.map((item) => (
               <span
                 key={item.id}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-indigo-200/80 bg-indigo-50/70 pl-2.5 pr-1 py-0.5 text-[11px] font-semibold text-indigo-800"
+                className="inline-flex shrink-0 items-center gap-1 rounded-sm border border-[#bfdbfe] bg-[#eff6ff] pl-2.5 pr-1 py-1 text-xs font-medium text-[#1d4ed8]"
               >
                 <button
                   type="button"
@@ -491,7 +469,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
                   type="button"
                   onClick={() => deleteSavedSearch(item.id)}
                   aria-label={`Remove saved search ${item.name}`}
-                  className="flex h-4.5 w-4.5 items-center justify-center rounded-full text-indigo-500 hover:bg-indigo-200/70 cursor-pointer"
+                  className="flex h-4.5 w-4.5 items-center justify-center rounded-sm text-[#1d4ed8] hover:bg-white/60 cursor-pointer"
                 >
                   <LuX className="h-3 w-3" />
                 </button>
@@ -500,26 +478,22 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
           </div>
         )}
 
-        {/* Active Filter Chips */}
         {activeChips.length > 0 && (
           <div
             className="flex flex-wrap items-center gap-1.5 pt-0.5"
             aria-label="Active filters"
           >
-            <span className="mr-1 text-[11px] font-medium text-slate-500">
-              Active:
-            </span>
             {activeChips.map((chip) => (
               <span
                 key={chip.id}
-                className="inline-flex items-center gap-1 rounded-full border border-blue-200 bg-blue-50/80 py-0.5 pl-2.5 pr-1 text-[11px] font-semibold text-blue-800"
+                className="inline-flex items-center gap-1 rounded-sm border border-[#11161e]/15 bg-[#efede6] py-1 pl-2.5 pr-1 text-xs font-medium text-[#11161e]"
               >
                 <span>{chip.label}</span>
                 <button
                   type="button"
                   onClick={chip.onRemove}
                   aria-label={`Remove filter ${chip.label}`}
-                  className="flex h-4.5 w-4.5 items-center justify-center rounded-full text-blue-600 hover:bg-blue-200/70 cursor-pointer"
+                  className="flex h-4.5 w-4.5 items-center justify-center rounded-sm text-[var(--c-muted)] hover:bg-white hover:text-[#11161e] cursor-pointer"
                 >
                   <LuX className="h-3 w-3" />
                 </button>
@@ -528,7 +502,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
             <button
               type="button"
               onClick={() => setFilterSheetOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-700 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-sm border border-[var(--c-line-strong)] bg-white px-2.5 py-1 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
             >
               <LuSlidersHorizontal className="h-3 w-3" />
               Adjust
@@ -537,27 +511,27 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         )}
       </div>
 
-      <main className="relative z-0 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-3 sm:py-5 md:py-6 flex-grow w-full">
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] pb-16 sm:pb-24 flex-grow"
+      >
         {filteredProducts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 sm:py-20 text-center rounded-3xl border border-dashed border-blue-200 bg-white/85 px-6">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 mb-4 border border-blue-200/70">
-              <LuSearch className="h-8 w-8" />
-            </div>
-            <h3 className="font-display text-2xl font-bold text-slate-900">
-              No matching finds
-            </h3>
-            <p className="mt-1 text-xs sm:text-sm text-slate-600 max-w-md">
-              We couldn&apos;t find any products matching your current filters
+          <div className="flex flex-col items-center justify-center py-20 text-center rounded-md border border-dashed border-[var(--c-line-strong)] bg-white/75 px-6">
+            <LuSearch className="h-8 w-8 text-[var(--c-muted)] mb-4" />
+            <h2 className="font-display text-3xl font-normal text-[#11161e]">
+              No matching finds.
+            </h2>
+            <p className="mt-2 text-sm text-[var(--c-muted)] max-w-md leading-relaxed">
+              Nothing matches your current filters
               {filters.search.trim() ? ` for "${filters.search.trim()}"` : ""}.
-              Try one of these quick adjustments:
+              Try widening your price range or clearing filters.
             </p>
 
-            {/* Smart Recovery Actions */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
               {canWidenPrice && (
-                <Button
+                <button
                   type="button"
-                  variant="outline"
                   onClick={() =>
                     updateFilters((prev) => ({
                       ...prev,
@@ -568,17 +542,16 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
                           : null,
                     }))
                   }
-                  className="h-9 rounded-full px-4 text-xs font-semibold border-slate-200 bg-white hover:bg-blue-50 cursor-pointer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-[var(--c-line-strong)] bg-white px-4 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
                 >
-                  <LuTrendingUp className="h-3.5 w-3.5 mr-1.5 text-blue-600" />
-                  Widen Price (+25%)
-                </Button>
+                  <LuTrendingUp className="h-3.5 w-3.5" />
+                  Widen price (+25%)
+                </button>
               )}
 
               {canRelaxFilters && (
-                <Button
+                <button
                   type="button"
-                  variant="outline"
                   onClick={() =>
                     updateFilters((prev) => ({
                       ...prev,
@@ -588,39 +561,38 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
                       popularOnly: false,
                     }))
                   }
-                  className="h-9 rounded-full px-4 text-xs font-semibold border-slate-200 bg-white hover:bg-blue-50 cursor-pointer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-[var(--c-line-strong)] bg-white px-4 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
                 >
-                  <LuSlidersHorizontal className="h-3.5 w-3.5 mr-1.5 text-blue-600" />
-                  Relax Filters
-                </Button>
+                  <LuSlidersHorizontal className="h-3.5 w-3.5" />
+                  Relax filters
+                </button>
               )}
 
-              <Button
+              <button
                 type="button"
-                variant="outline"
                 onClick={() => setSaveSearchOpen(true)}
-                className="h-9 rounded-full px-4 text-xs font-semibold border-slate-200 bg-white hover:bg-blue-50 cursor-pointer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-[var(--c-line-strong)] bg-white px-4 text-xs font-medium text-[#11161e] hover:border-[#2563eb] cursor-pointer"
               >
-                <LuBookmark className="h-3.5 w-3.5 mr-1.5 text-blue-600" />
-                Save Search
-              </Button>
+                <LuBookmark className="h-3.5 w-3.5" />
+                Save search
+              </button>
 
-              <Button
+              <button
                 type="button"
                 onClick={handleResetFilters}
-                className="h-9 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-5 text-xs font-bold text-white hover:from-blue-500 hover:to-indigo-500 transition-all cursor-pointer border-0 shadow-md shadow-blue-600/20"
+                className="btn-flood inline-flex h-10 items-center gap-1.5 rounded-sm bg-[#11161e] px-5 text-xs font-semibold text-[#f6f5f1] cursor-pointer [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
               >
-                <LuRotateCcw className="h-3.5 w-3.5 mr-1.5" />
-                Reset All Filters
-              </Button>
+                <LuRotateCcw className="h-3.5 w-3.5" />
+                Reset all
+              </button>
             </div>
           </div>
         ) : (
           <div
             className={cn(
               viewMode === "list"
-                ? "grid grid-cols-1 gap-3 sm:gap-4"
-                : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6 xl:gap-8",
+                ? "grid grid-cols-1 gap-4"
+                : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6",
             )}
           >
             {paginatedProducts.map((product) => (
@@ -636,11 +608,11 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
           </div>
         )}
 
-        {/* Pagination Footer with Page Size Selector */}
+        {/* Pagination */}
         {filteredProducts.length > 0 && (
-          <div className="mt-8 md:mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200/80 pt-6 md:pt-8 font-sans">
-            <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
-              <span>Items per page:</span>
+          <div className="mt-12 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-[var(--c-line)] pt-7">
+            <div className="flex items-center gap-2 text-xs text-[var(--c-muted)]">
+              <span>Per page:</span>
               <select
                 value={itemsPerPage}
                 onChange={(e) => {
@@ -648,7 +620,7 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
                   setCurrentPage(1);
                 }}
                 aria-label="Items per page"
-                className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 focus:border-blue-500 focus:outline-none cursor-pointer"
+                className="h-9 rounded-sm border border-[var(--c-line-strong)] bg-white px-2.5 text-xs font-semibold text-[#11161e] focus:border-[#2563eb] focus:outline-none cursor-pointer tabular-nums"
               >
                 {PAGE_SIZE_OPTIONS.map((size) => (
                   <option key={size} value={size}>
@@ -721,40 +693,33 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
               </Pagination>
             )}
 
-            <span className="text-xs text-slate-500 font-medium">
-              Showing {(safePage - 1) * itemsPerPage + 1} –{" "}
+            <span className="text-xs text-[var(--c-muted)] tabular-nums">
+              {(safePage - 1) * itemsPerPage + 1} to{" "}
               {Math.min(safePage * itemsPerPage, filteredProducts.length)} of{" "}
               {filteredProducts.length}
             </span>
           </div>
         )}
 
-        {/* Recently Viewed Section */}
+        {/* Recently Viewed */}
         {recentProducts.length > 0 && (
-          <section className="mt-10 sm:mt-14 border-t border-slate-200/80 pt-7 sm:pt-10">
-            <div className="flex items-center justify-between gap-3 mb-4 sm:mb-5">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60">
-                  <LuHistory className="h-4 w-4" />
-                </div>
-                <div>
-                  <h2 className="font-display text-lg sm:text-2xl font-bold text-slate-900">
-                    Recently Viewed
-                  </h2>
-                  <p className="text-[11px] sm:text-xs text-slate-500">
-                    Pick up right where you left off
-                  </p>
-                </div>
+          <section className="mt-16 border-t border-[var(--c-line)] pt-10">
+            <div className="flex items-end justify-between gap-4 mb-6">
+              <div className="flex items-center gap-2.5">
+                <LuHistory className="h-4.5 w-4.5 text-[#2563eb]" />
+                <h2 className="font-display text-2xl sm:text-3xl font-normal text-[#11161e]">
+                  Recently viewed
+                </h2>
               </div>
               <button
                 type="button"
                 onClick={clearRecentlyViewed}
-                className="text-xs font-semibold text-slate-500 hover:text-blue-600 cursor-pointer"
+                className="inline-link text-xs font-medium text-[#11161e] cursor-pointer"
               >
                 Clear history
               </button>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {recentProducts.slice(0, 4).map((product) => (
                 <ProductCard
                   key={`recent-${product.id}`}
@@ -769,29 +734,26 @@ function ProductsContent({ initialProducts, footerSlot }: ProductsClientProps) {
         )}
       </main>
 
-      {filterSheetOpen && (
-        <ProductFiltersSheet
-          open={filterSheetOpen}
-          onOpenChange={setFilterSheetOpen}
-          filters={filters}
-          onFilterChange={handleFilterChange}
-          onReset={handleResetFilters}
-          filteredCount={filteredProducts.length}
-          maxCatalogPrice={maxCatalogPrice}
-        />
-      )}
+      {/* Always mounted so AnimatePresence exit & mid-flight reversal work cleanly */}
+      <ProductFiltersSheet
+        open={filterSheetOpen}
+        onOpenChange={setFilterSheetOpen}
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onReset={handleResetFilters}
+        filteredCount={filteredProducts.length}
+        maxCatalogPrice={maxCatalogPrice}
+      />
 
-      {saveSearchOpen && (
-        <SaveSearchDialog
-          open={saveSearchOpen}
-          onOpenChange={setSaveSearchOpen}
-          filters={filters}
-          savedSearches={savedSearches}
-          onSave={handleSaveCurrentSearch}
-          onApply={handleApplySavedSearch}
-          onDelete={deleteSavedSearch}
-        />
-      )}
+      <SaveSearchDialog
+        open={saveSearchOpen}
+        onOpenChange={setSaveSearchOpen}
+        filters={filters}
+        savedSearches={savedSearches}
+        onSave={handleSaveCurrentSearch}
+        onApply={handleApplySavedSearch}
+        onDelete={deleteSavedSearch}
+      />
 
       <ProductModal
         product={selectedProduct}
@@ -813,8 +775,8 @@ export default function ProductsClient(props: ProductsClientProps) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-slate-50">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600" />
+        <div className="min-h-screen flex items-center justify-center bg-[var(--c-bg)]">
+          <div className="h-8 w-8 rounded-full border-2 border-[#11161e]/20 border-t-[#2563eb] animate-spin" />
         </div>
       }
     >

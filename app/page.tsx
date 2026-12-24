@@ -1,6 +1,8 @@
 import Hero from "@/components/Hero";
 import CategoryShowcase from "@/components/CategoryShowcase";
 import HomeClient from "@/components/HomeClient";
+import ShowroomStory from "@/components/ShowroomStory";
+import HowItWorks from "@/components/HowItWorks";
 import FeaturesSection from "@/components/FeaturesSection";
 import Testimonials from "@/components/Testimonials";
 import Faqs from "@/components/Faqs";
@@ -20,6 +22,12 @@ export default async function Home() {
         <>
           <Hero />
           <CategoryShowcase />
+        </>
+      }
+      storySlot={
+        <>
+          <ShowroomStory />
+          <HowItWorks />
         </>
       }
       promisesSlot={<FeaturesSection />}

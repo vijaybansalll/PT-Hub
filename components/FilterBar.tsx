@@ -15,7 +15,6 @@ import {
 } from "react-icons/lu";
 import { cn } from "@/app/utils/cn";
 import { getCategoryMeta } from "@/app/utils/categories";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Product } from "@/app/data";
 
 interface FilterBarProps {
@@ -82,62 +81,52 @@ export default function FilterBar({
   const showSuggestions = isSearchFocused && normalizedQuery.length > 0;
 
   return (
-    <section className="relative z-30 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 pt-3 sm:pt-5 pb-2">
-      <div className="flex flex-col gap-2.5 sm:gap-3 rounded-2xl border border-slate-200/85 bg-white/95 backdrop-blur-md p-2.5 sm:p-4 shadow-sm">
-        {/* Top Row: Mobile Category Pills */}
-        <div className="flex md:hidden items-center gap-1 overflow-x-auto pb-0.5 scrollbar-none w-full">
-          <Tabs
-            value={selectedCategory}
-            onValueChange={setSelectedCategory}
-            className="w-full"
-          >
-            <TabsList className="bg-slate-100 p-0.5 rounded-full border border-slate-200/70 flex gap-0.5 w-fit">
-              {categories.map((category) => {
-                const meta = getCategoryMeta(category);
-                const isActive = selectedCategory === category;
-                return (
-                  <TabsTrigger
-                    key={category}
-                    value={category}
-                    className={cn(
-                      "px-3 py-1 text-[11px] font-semibold rounded-full transition-all cursor-pointer",
-                      "data-active:bg-gradient-to-r data-active:from-blue-600 data-active:to-indigo-600 data-active:text-white data-active:shadow-sm",
-                      isActive
-                        ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
-                        : "text-slate-600 hover:text-slate-900",
-                    )}
-                  >
-                    {meta.shortLabel}
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
-          </Tabs>
+    <section className="relative z-30 mx-auto w-full max-w-[1440px] px-[var(--gutter)] pt-6 pb-3">
+      <div className="flex flex-col gap-3 border-b border-[var(--c-line)] pb-5">
+        {/* Mobile Category Row */}
+        <div className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
+          {categories.map((category) => {
+            const meta = getCategoryMeta(category);
+            const isActive = selectedCategory === category;
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={cn(
+                  "shrink-0 rounded-sm border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
+                  isActive
+                    ? "border-[#11161e] bg-[#11161e] text-[#f6f5f1]"
+                    : "border-[var(--c-line-strong)] bg-white text-[#11161e]",
+                )}
+              >
+                {meta.shortLabel}
+              </button>
+            );
+          })}
         </div>
 
         {/* Main Control Row */}
-        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
-          {/* Search Input with Live Autocomplete */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          {/* Search Input */}
           <div className="relative flex-1 lg:max-w-md">
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 z-10">
-              <LuSearch className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-600" />
-            </div>
+            <LuSearch className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--c-muted)] z-10" />
             <input
               type="text"
               value={searchQuery}
               onFocus={() => setIsSearchFocused(true)}
               onBlur={() => setTimeout(() => setIsSearchFocused(false), 150)}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search dresses, jewellery, Chinese finds, or ID..."
+              placeholder="Search dresses, jewellery, Chinese finds..."
               aria-label="Search products"
-              className="pl-9 sm:pl-10 pr-9 py-2 rounded-full h-9 sm:h-10 text-xs sm:text-sm bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 w-full transition-colors"
+              className="pl-10 pr-9 rounded-sm h-10 text-sm bg-white border border-[var(--c-line-strong)] text-[#11161e] placeholder:text-[var(--c-muted)] focus:border-[#2563eb] focus:outline-none w-full transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200/80 hover:text-slate-700 cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 flex h-6 w-6 items-center justify-center rounded-sm text-[var(--c-muted)] hover:text-[#11161e] cursor-pointer"
               >
                 <LuX className="h-3.5 w-3.5" />
               </button>
@@ -146,11 +135,12 @@ export default function FilterBar({
             <AnimatePresence>
               {showSuggestions && (
                 <motion.div
+                  key="search-suggestions"
                   initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.14 }}
-                  className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl max-h-64 overflow-y-auto"
+                  animate={{ opacity: 1, y: 0, pointerEvents: "auto" }}
+                  exit={{ opacity: 0, y: 4, pointerEvents: "none" }}
+                  transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute left-0 right-0 top-full mt-1.5 z-50 rounded-sm border border-[var(--c-line-strong)] bg-white p-1.5 shadow-xl max-h-64 overflow-y-auto"
                 >
                   {matchingSuggestions.length > 0 ? (
                     matchingSuggestions.map((product) => (
@@ -162,19 +152,19 @@ export default function FilterBar({
                           setSearchQuery(product.name);
                           setIsSearchFocused(false);
                         }}
-                        className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs sm:text-sm text-slate-800 hover:bg-blue-50 cursor-pointer transition-colors"
+                        className="flex w-full items-center justify-between gap-2 rounded-sm px-3 py-2 text-left text-sm text-[#11161e] hover:bg-[#efede6] cursor-pointer transition-colors"
                       >
                         <span className="truncate font-medium">
                           {product.name}
                         </span>
-                        <span className="shrink-0 text-[11px] font-bold text-blue-600">
+                        <span className="shrink-0 text-xs font-semibold text-[#2563eb] tabular-nums">
                           ₹{product.price.toLocaleString("en-IN")}
                         </span>
                       </button>
                     ))
                   ) : (
-                    <div className="py-3 text-center text-xs text-slate-400">
-                      No quick matches for &quot;{searchQuery.trim()}&quot;
+                    <div className="py-3 text-center text-xs text-[var(--c-muted)]">
+                      No matches for &ldquo;{searchQuery.trim()}&rdquo;
                     </div>
                   )}
                 </motion.div>
@@ -182,14 +172,13 @@ export default function FilterBar({
             </AnimatePresence>
           </div>
 
-          {/* Right Controls: View Switcher + Sort + Filters + Save Search */}
+          {/* Right Controls */}
           <div className="flex flex-wrap items-center gap-2">
-            {/* Desktop Card / List Toggle */}
             {onViewModeChange && (
               <div
                 role="group"
                 aria-label="Catalog view mode"
-                className="hidden sm:inline-flex items-center rounded-full border border-slate-200 bg-slate-100/80 p-0.5"
+                className="hidden sm:inline-flex items-center rounded-sm border border-[var(--c-line-strong)] bg-white p-0.5"
               >
                 {(
                   [
@@ -205,10 +194,10 @@ export default function FilterBar({
                       onClick={() => onViewModeChange(id)}
                       aria-pressed={active}
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer",
+                        "inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer",
                         active
-                          ? "bg-white text-blue-700 shadow-xs"
-                          : "text-slate-500 hover:text-slate-800",
+                          ? "bg-[#11161e] text-[#f6f5f1]"
+                          : "text-[var(--c-muted)] hover:text-[#11161e]",
                       )}
                     >
                       <Icon className="h-3.5 w-3.5" />
@@ -219,23 +208,26 @@ export default function FilterBar({
               </div>
             )}
 
-            {/* Sorting Dropdown */}
+            {/* Sort Dropdown */}
             <div className="relative flex-1 sm:flex-none">
               <button
                 type="button"
-                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="flex items-center gap-1.5 sm:gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 sm:px-3.5 py-1.5 text-xs font-semibold text-slate-600 shadow-2xs hover:bg-blue-50/70 transition-all w-full sm:w-auto justify-between cursor-pointer h-9 sm:h-10"
+                onClick={() => setIsDropdownOpen((prev) => !prev)}
+                aria-expanded={isDropdownOpen}
+                className="flex items-center gap-2 rounded-sm border border-[var(--c-line-strong)] bg-white px-3.5 text-xs font-medium text-[#11161e] hover:border-[#2563eb] transition-colors w-full sm:w-auto justify-between cursor-pointer h-10"
               >
                 <span className="flex items-center gap-1.5 truncate">
-                  <LuArrowUpDown className="h-3.5 w-3.5 text-blue-600 shrink-0" />
-                  <span className="hidden sm:inline text-slate-500">Sort:</span>
-                  <span className="text-slate-900 font-bold truncate">
+                  <LuArrowUpDown className="h-3.5 w-3.5 text-[var(--c-muted)] shrink-0" />
+                  <span className="hidden sm:inline text-[var(--c-muted)]">
+                    Sort:
+                  </span>
+                  <span className="font-semibold truncate">
                     {sortLabels[sortBy] || "Featured"}
                   </span>
                 </span>
                 <LuChevronDown
                   className={cn(
-                    "h-3.5 w-3.5 text-slate-500 transition-transform duration-200 shrink-0",
+                    "h-3.5 w-3.5 text-[var(--c-muted)] transition-transform duration-200 shrink-0",
                     isDropdownOpen && "rotate-180",
                   )}
                 />
@@ -244,15 +236,21 @@ export default function FilterBar({
               <AnimatePresence>
                 {isDropdownOpen && (
                   <>
-                    <div
+                    <motion.div
+                      key="sort-scrim"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1, pointerEvents: "auto" }}
+                      exit={{ opacity: 0, pointerEvents: "none" }}
                       className="fixed inset-0 z-40"
                       onClick={() => setIsDropdownOpen(false)}
                     />
                     <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 10 }}
-                      className="absolute left-0 sm:left-auto sm:right-0 mt-2 w-56 origin-top-right rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl ring-1 ring-black/5 z-50 focus:outline-none"
+                      key="sort-menu"
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0, pointerEvents: "auto" }}
+                      exit={{ opacity: 0, y: 4, pointerEvents: "none" }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-52 origin-top-right rounded-sm border border-[var(--c-line-strong)] bg-white p-1 shadow-xl z-50"
                     >
                       {Object.entries(sortLabels).map(([key, label]) => (
                         <button
@@ -263,14 +261,14 @@ export default function FilterBar({
                             setIsDropdownOpen(false);
                           }}
                           className={cn(
-                            "flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs sm:text-sm font-medium transition-colors cursor-pointer",
+                            "flex w-full items-center justify-between rounded-sm px-3 py-2 text-xs font-medium transition-colors cursor-pointer",
                             sortBy === key
-                              ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white"
-                              : "text-slate-700 hover:bg-blue-50",
+                              ? "bg-[#11161e] text-[#f6f5f1]"
+                              : "text-[#11161e] hover:bg-[#efede6]",
                           )}
                         >
                           {label}
-                          {sortBy === key && <LuCheck className="h-4 w-4" />}
+                          {sortBy === key && <LuCheck className="h-3.5 w-3.5" />}
                         </button>
                       ))}
                     </motion.div>
@@ -279,57 +277,52 @@ export default function FilterBar({
               </AnimatePresence>
             </div>
 
-            {/* Filters Drawer Trigger */}
             {onOpenFiltersSheet && (
               <button
                 type="button"
                 onClick={onOpenFiltersSheet}
                 className={cn(
-                  "inline-flex items-center justify-center gap-1.5 rounded-full border px-3.5 h-9 sm:h-10 text-xs font-semibold transition-all cursor-pointer shrink-0",
+                  "inline-flex items-center justify-center gap-1.5 rounded-sm border px-3.5 h-10 text-xs font-medium transition-colors cursor-pointer shrink-0",
                   activeFiltersCount > 0
-                    ? "border-blue-600 bg-blue-50 text-blue-700"
-                    : "border-slate-200 bg-white text-slate-700 hover:bg-blue-50/70",
+                    ? "border-[#2563eb] bg-[#eff6ff] text-[#1d4ed8]"
+                    : "border-[var(--c-line-strong)] bg-white text-[#11161e] hover:border-[#2563eb]",
                 )}
               >
                 <LuSlidersHorizontal className="h-3.5 w-3.5" />
                 <span>Filters</span>
                 {activeFiltersCount > 0 && (
-                  <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold text-white">
+                  <span className="inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-sm bg-[#2563eb] px-1 text-[10px] font-bold text-white tabular-nums">
                     {activeFiltersCount}
                   </span>
                 )}
               </button>
             )}
 
-            {/* Save Search Trigger */}
             {onOpenSaveSearch && (
               <button
                 type="button"
                 onClick={onOpenSaveSearch}
-                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 px-3.5 h-9 sm:h-10 text-xs font-bold text-white shadow-sm shadow-blue-600/20 transition-all cursor-pointer shrink-0"
+                className="btn-flood inline-flex items-center justify-center gap-1.5 rounded-sm bg-[#11161e] text-[#f6f5f1] px-4 h-10 text-xs font-semibold cursor-pointer shrink-0 [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
               >
                 <LuBookmark className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Save Search</span>
+                <span className="hidden sm:inline">Save search</span>
               </button>
             )}
           </div>
         </div>
 
-        {/* Sub-row: Live Result Counter & Quick Clear */}
+        {/* Result counter */}
         {typeof totalCount === "number" && typeof filteredCount === "number" && (
-          <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-2 text-[11px] sm:text-xs text-slate-500">
-            <span>
-              Showing{" "}
-              <strong className="font-bold text-slate-900">
-                {filteredCount}
-              </strong>{" "}
+          <div className="flex items-center justify-between gap-2 text-xs text-[var(--c-muted)] pt-1">
+            <span className="tabular-nums">
+              Showing <strong className="text-[#11161e]">{filteredCount}</strong>{" "}
               of {totalCount} items
             </span>
             {activeFiltersCount > 0 && onClearAll && (
               <button
                 type="button"
                 onClick={onClearAll}
-                className="font-semibold text-blue-600 hover:text-blue-700 hover:underline cursor-pointer"
+                className="inline-link font-medium text-[#11161e] cursor-pointer"
               >
                 Clear filters ({activeFiltersCount})
               </button>

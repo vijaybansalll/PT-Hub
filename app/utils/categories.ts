@@ -10,6 +10,7 @@ export interface CategoryMeta {
   dotClass: string;
   cardBgClass: string;
   accentClass: string;
+  image: string;
 }
 
 export const CATEGORY_LIST: CategoryKey[] = [
@@ -24,37 +25,40 @@ export const CATEGORY_META: Record<CategoryKey, CategoryMeta> = {
     key: "All",
     label: "All Collections",
     shortLabel: "All",
-    tagline: "Curated Boutique",
+    tagline: "Complete Showroom",
     description:
-      "Every trending find across women's dresses, artificial jewellery, and smart Chinese utilities.",
-    badgeClass: "bg-blue-50 text-blue-700 border-blue-200/80",
-    dotClass: "bg-blue-600",
-    cardBgClass: "from-blue-50 via-sky-50 to-indigo-50",
-    accentClass: "text-blue-700",
+      "Every piece across women's dresses, artificial jewellery, and smart Chinese home finds, filmed before listing.",
+    badgeClass: "bg-[#eff6ff] text-[#1d4ed8] border-[#bfdbfe]",
+    dotClass: "bg-[#2563eb]",
+    cardBgClass: "from-[#f6f5f1] via-[#edf1f5] to-[#eff6ff]",
+    accentClass: "text-[#2563eb]",
+    image: "/assets/images/bg-hero.jpg",
   },
   Dresses: {
     key: "Dresses",
     label: "Women's Dresses",
     shortLabel: "Dresses",
-    tagline: "Effortless Silhouettes",
+    tagline: "Fabric & Silhouette",
     description:
-      "Graceful daily wear, festive suits, and statement dresses crafted in breathable, flattering fabrics.",
-    badgeClass: "bg-sky-50 text-sky-800 border-sky-200/80",
-    dotClass: "bg-sky-600",
-    cardBgClass: "from-sky-50 via-blue-50 to-indigo-50",
-    accentClass: "text-sky-700",
+      "Daily wear sets, pastel suits, and festive dresses chosen for breathable drape and clean stitching.",
+    badgeClass: "bg-[#eff1f4] text-[#2c3c4f] border-[#d3dce5]",
+    dotClass: "bg-[#365573]",
+    cardBgClass: "from-[#f5f3ee] via-[#eceff2] to-[#e4e9ee]",
+    accentClass: "text-[#2c3c4f]",
+    image: "/assets/images/bg-dresses.jpg",
   },
   Jewellery: {
     key: "Jewellery",
     label: "Artificial Jewellery",
     shortLabel: "Jewellery",
-    tagline: "Radiant Statements",
+    tagline: "Kundan & Pearl Finish",
     description:
-      "Lightweight kundan, pearl drops, and modern imitation sets designed to catch every light.",
-    badgeClass: "bg-indigo-50 text-indigo-800 border-indigo-200/80",
-    dotClass: "bg-indigo-600",
-    cardBgClass: "from-indigo-50 via-blue-50 to-slate-50",
-    accentClass: "text-indigo-700",
+      "Lightweight kundan necklaces, pearl drops, and matching earrings filmed in natural light for true shine.",
+    badgeClass: "bg-[#f5efe6] text-[#6d532d] border-[#dfd0b8]",
+    dotClass: "bg-[#8b6d43]",
+    cardBgClass: "from-[#f8f5ef] via-[#f2ede4] to-[#eae2d5]",
+    accentClass: "text-[#6d532d]",
+    image: "/assets/images/bg-jewellery.jpg",
   },
   Utilities: {
     key: "Utilities",
@@ -62,11 +66,12 @@ export const CATEGORY_META: Record<CategoryKey, CategoryMeta> = {
     shortLabel: "Chinese Finds",
     tagline: "Clever Everyday Living",
     description:
-      "Viral Chinese home organizers, smart beauty & kitchen helpers, and clever space-saving tools.",
-    badgeClass: "bg-cyan-50 text-cyan-800 border-cyan-200/80",
-    dotClass: "bg-cyan-600",
-    cardBgClass: "from-cyan-50 via-sky-50 to-blue-50",
-    accentClass: "text-cyan-800",
+      "Home storage organizers, kitchen helpers, and compact desk tools inspected personally before dispatch.",
+    badgeClass: "bg-[#e8eff3] text-[#1e435a] border-[#c4d6e1]",
+    dotClass: "bg-[#245976]",
+    cardBgClass: "from-[#f2f5f7] via-[#e7eef2] to-[#dde7ed]",
+    accentClass: "text-[#1e435a]",
+    image: "/assets/images/bg-chinese-finds.jpg",
   },
 };
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LuBookmark, LuTrash2 } from "react-icons/lu";
+import { LuTrash2 } from "react-icons/lu";
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import {
   ProductFilterState,
   formatPriceRangeLabel,
@@ -30,7 +29,7 @@ interface SaveSearchDialogProps {
 
 function summarizeFilters(filters: ProductFilterState): string {
   const parts: string[] = [];
-  parts.push(filters.category === "All" ? "All categories" : filters.category);
+  parts.push(filters.category === "All" ? "All collections" : filters.category);
   if (filters.search.trim()) parts.push(`"${filters.search.trim()}"`);
   if (filters.minPrice > 0 || filters.maxPrice !== null) {
     parts.push(formatPriceRangeLabel(filters.minPrice, filters.maxPrice));
@@ -39,7 +38,7 @@ function summarizeFilters(filters: ProductFilterState): string {
   if (filters.newOnly) parts.push("New");
   if (filters.popularOnly) parts.push("Bestsellers");
   if (filters.sortBy !== "default") parts.push(SORT_LABELS[filters.sortBy]);
-  return parts.join(" • ");
+  return parts.join(", ");
 }
 
 export default function SaveSearchDialog({
@@ -65,28 +64,27 @@ export default function SaveSearchDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white border border-slate-200 p-5 sm:max-w-md shadow-xl text-slate-900">
+      <DialogContent className="bg-[#f6f5f1] border border-[var(--c-line-strong)] p-6 sm:max-w-md shadow-2xl text-[#11161e] rounded-md">
         <DialogHeader>
-          <DialogTitle className="font-display text-lg font-bold text-slate-900 flex items-center gap-2">
-            <LuBookmark className="h-4.5 w-4.5 text-blue-600" />
-            Save Search
+          <DialogTitle className="font-display text-2xl font-normal text-[#11161e]">
+            Save this search
           </DialogTitle>
-          <DialogDescription className="text-xs text-slate-500">
-            Bookmark this filter view for quick one-tap access later.
+          <DialogDescription className="text-xs text-[var(--c-muted)]">
+            Bookmark these filters for one-tap access later.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-3 mt-1">
-          <div className="rounded-xl bg-blue-50/70 border border-blue-100 px-3 py-2 text-[11px] font-medium text-blue-900">
+        <form onSubmit={handleSubmit} className="space-y-4 mt-1">
+          <div className="rounded-sm bg-[#eff6ff] border border-[#bfdbfe] px-3.5 py-2.5 text-xs font-medium text-[#1d4ed8]">
             {summarizeFilters(filters)}
           </div>
 
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <label
               htmlFor="saved-search-name"
-              className="text-xs font-semibold text-slate-700"
+              className="text-xs font-semibold text-[#11161e]"
             >
-              Search Name
+              Name
             </label>
             <input
               id="saved-search-name"
@@ -95,38 +93,37 @@ export default function SaveSearchDialog({
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Festive Dresses Under ₹999"
               maxLength={60}
-              className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="h-10 w-full rounded-sm border border-[var(--c-line-strong)] bg-white px-3 text-sm text-[#11161e] placeholder:text-[var(--c-muted)] focus:border-[#2563eb] focus:outline-none"
             />
           </div>
 
           <DialogFooter className="bg-transparent border-t-0 p-0 mx-0 mb-0 flex flex-row justify-end gap-2">
-            <Button
+            <button
               type="button"
-              variant="outline"
               onClick={() => onOpenChange(false)}
-              className="rounded-full h-9 px-4 text-xs font-semibold cursor-pointer"
+              className="rounded-sm border border-[var(--c-line-strong)] bg-white h-10 px-4 text-xs font-medium text-[#11161e] hover:bg-[#efede6] transition-colors cursor-pointer"
             >
               Cancel
-            </Button>
-            <Button
+            </button>
+            <button
               type="submit"
-              className="rounded-full h-9 px-5 text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white cursor-pointer border-0"
+              className="rounded-sm h-10 px-5 text-xs font-semibold bg-[#11161e] hover:bg-[#2563eb] text-[#f6f5f1] transition-colors cursor-pointer"
             >
-              Save View
-            </Button>
+              Save view
+            </button>
           </DialogFooter>
         </form>
 
         {savedSearches.length > 0 && (
-          <div className="border-t border-slate-100 pt-3 mt-2 space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Your Saved Searches ({savedSearches.length})
+          <div className="border-t border-[var(--c-line)] pt-4 mt-2 space-y-2">
+            <p className="text-xs font-medium text-[var(--c-muted)]">
+              Saved views ({savedSearches.length})
             </p>
             <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
               {savedSearches.map((item) => (
                 <div
                   key={item.id}
-                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-sm border border-[var(--c-line)] bg-white px-3 py-2"
                 >
                   <button
                     type="button"
@@ -136,10 +133,10 @@ export default function SaveSearchDialog({
                     }}
                     className="min-w-0 flex-1 text-left cursor-pointer group"
                   >
-                    <p className="text-xs font-semibold text-slate-800 group-hover:text-blue-600 truncate">
+                    <p className="text-xs font-semibold text-[#11161e] group-hover:text-[#2563eb] truncate">
                       {item.name}
                     </p>
-                    <p className="text-[10px] text-slate-500 truncate">
+                    <p className="text-[11px] text-[var(--c-muted)] truncate">
                       {summarizeFilters(item.filters)}
                     </p>
                   </button>
@@ -147,7 +144,7 @@ export default function SaveSearchDialog({
                     type="button"
                     onClick={() => onDelete(item.id)}
                     aria-label={`Delete ${item.name}`}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600 transition-colors cursor-pointer"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-[var(--c-muted)] hover:bg-red-50 hover:text-red-700 transition-colors cursor-pointer"
                   >
                     <LuTrash2 className="h-3.5 w-3.5" />
                   </button>

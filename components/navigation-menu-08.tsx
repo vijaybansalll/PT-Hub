@@ -4,15 +4,9 @@ import { useEffect, useState } from "react";
 import { Home, ShoppingBag, Heart, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { checkClientSession } from "@/app/utils/clientAuth";
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu";
 
 export default function NavigationMenuMobile() {
   const pathname = usePathname();
@@ -38,7 +32,7 @@ export default function NavigationMenuMobile() {
   useEffect(() => {
     const updateModalState = () => {
       const openDialog = document.querySelector(
-        '[data-slot="dialog-content"], [role="dialog"], [data-slot="dialog-overlay"]',
+        '[data-slot="dialog-content"], [role="dialog"]',
       );
       setHasOpenModal(Boolean(openDialog));
     };
@@ -59,32 +53,25 @@ export default function NavigationMenuMobile() {
     let ticking = false;
 
     const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const currentScrollY = window.scrollY;
-
-          if (currentScrollY <= 20) {
-            setIsVisible(true);
-          } else if (Math.abs(currentScrollY - lastScrollY) > 8) {
-            if (currentScrollY > lastScrollY) {
-              setIsVisible(false);
-            } else {
-              setIsVisible(true);
-            }
-          }
-
-          lastScrollY = Math.max(0, currentScrollY);
-          ticking = false;
-        });
-        ticking = true;
-      }
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const currentScrollY = window.scrollY;
+        if (currentScrollY <= 24) {
+          setIsVisible(true);
+        } else if (Math.abs(currentScrollY - lastScrollY) > 10) {
+          setIsVisible(currentScrollY < lastScrollY);
+        }
+        lastScrollY = Math.max(0, currentScrollY);
+        ticking = false;
+      });
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const baseItems = [
+  const navItems = [
     {
       title: "Home",
       href: "/",
@@ -92,7 +79,7 @@ export default function NavigationMenuMobile() {
       isActive: pathname === "/",
     },
     {
-      title: "Shop",
+      title: "Catalog",
       href: "/products",
       icon: ShoppingBag,
       isActive: pathname === "/products" || pathname.startsWith("/products/"),
@@ -103,72 +90,72 @@ export default function NavigationMenuMobile() {
       icon: Heart,
       isActive: pathname === "/favorites" || pathname.startsWith("/favorites/"),
     },
+    ...(isAdmin
+      ? [
+          {
+            title: "Admin",
+            href: "/dashboard",
+            icon: ShieldCheck,
+            isActive:
+              pathname === "/dashboard" || pathname.startsWith("/dashboard/"),
+          },
+        ]
+      : []),
   ];
 
-  const adminItem = {
-    title: "Admin",
-    href: "/dashboard",
-    icon: ShieldCheck,
-    isActive: pathname === "/dashboard" || pathname.startsWith("/dashboard/"),
-  };
-
-  const navItems = isAdmin ? [...baseItems, adminItem] : baseItems;
-
   return (
-    <div className="fixed bottom-2.5 inset-x-0 mx-auto w-[calc(100%-1.5rem)] max-w-xs z-40 md:hidden pointer-events-none">
+    <div
+      style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      className="fixed inset-x-0 mx-auto w-[calc(100%-2rem)] max-w-[332px] z-40 md:hidden pointer-events-none"
+    >
       <nav
-        aria-label="Mobile Navigation"
+        aria-label="Mobile navigation"
         className={cn(
-          "relative flex items-center justify-between rounded-full bg-white/92 backdrop-blur-xl border border-blue-200/70 shadow-[0_10px_28px_rgba(37,99,235,0.14)] px-1.5 py-1 transition-all duration-300 ease-out",
+          "relative flex items-center justify-between gap-1 rounded-full bg-white/92 backdrop-blur-xl border border-[#11161e]/10 p-1.5 shadow-[0_14px_38px_-10px_rgba(17,22,30,0.22),0_2px_8px_rgba(37,99,235,0.08)] transition-[translate,opacity] duration-320 ease-[cubic-bezier(0.22,1,0.36,1)]",
           !isVisible || hasOpenModal
             ? "translate-y-24 opacity-0 pointer-events-none"
             : "translate-y-0 opacity-100 pointer-events-auto",
         )}
       >
-        <NavigationMenu className="w-full max-w-full">
-          <NavigationMenuList className="flex w-full items-center justify-around gap-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <NavigationMenuItem
-                  key={item.title}
-                  className="flex-1 flex justify-center"
-                >
-                  <NavigationMenuLink
-                    active={item.isActive}
-                    className={cn(
-                      navigationMenuTriggerStyle(),
-                      "group relative flex h-auto w-full max-w-[78px] flex-col items-center justify-center rounded-full py-1.5 px-2 transition-all duration-200 cursor-pointer select-none",
-                      item.isActive
-                        ? "text-blue-700 font-bold bg-blue-50/90 shadow-2xs"
-                        : "text-slate-500 hover:text-slate-900 hover:bg-blue-50/50",
-                    )}
-                    render={<Link href={item.href} />}
-                  >
-                    <Icon
-                      className={cn(
-                        "size-4.5 mb-0 transition-all duration-200",
-                        item.isActive
-                          ? "text-blue-700 scale-110 stroke-[2.3]"
-                          : "text-slate-500 stroke-[1.8] group-hover:scale-105",
-                      )}
-                    />
-                    <span
-                      className={cn(
-                        "text-[10px] tracking-tight leading-tight transition-colors",
-                        item.isActive
-                          ? "font-bold text-blue-700"
-                          : "font-medium text-slate-500",
-                      )}
-                    >
-                      {item.title}
-                    </span>
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              );
-            })}
-          </NavigationMenuList>
-        </NavigationMenu>
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.title}
+              href={item.href}
+              aria-current={item.isActive ? "page" : undefined}
+              className={cn(
+                "relative flex flex-1 min-h-[46px] flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 transition-colors duration-200 select-none active:scale-95",
+                item.isActive
+                  ? "text-white font-semibold"
+                  : "text-[#525b68] hover:text-[#11161e]",
+              )}
+            >
+              {item.isActive && (
+                <motion.span
+                  layoutId="mobile-nav-active"
+                  transition={{
+                    type: "spring",
+                    stiffness: 430,
+                    damping: 34,
+                    mass: 0.85,
+                  }}
+                  className="absolute inset-0 rounded-full bg-[#2563eb] shadow-[0_4px_14px_-2px_rgba(37,99,235,0.45)]"
+                />
+              )}
+              <Icon
+                aria-hidden="true"
+                className={cn(
+                  "relative z-10 h-[17px] w-[17px] transition-transform duration-200",
+                  item.isActive ? "stroke-[2.2]" : "stroke-[1.75]",
+                )}
+              />
+              <span className="relative z-10 text-[10.5px] leading-tight tracking-[-0.01em]">
+                {item.title}
+              </span>
+            </Link>
+          );
+        })}
       </nav>
     </div>
   );

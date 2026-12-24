@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
-import { LuChevronDown, LuCircleHelp } from "react-icons/lu";
+import { LuPlus } from "react-icons/lu";
 import { cn } from "@/app/utils/cn";
 
 interface FAQItem {
@@ -16,31 +15,31 @@ const FAQ_QUESTIONS: FAQItem[] = [
     id: "item-1",
     title: "What does PT Hub specialize in?",
     content:
-      "PT Hub is a curated boutique offering stylish women's dresses and suit sets, eye-catching artificial jewellery, and clever Chinese lifestyle & home utility products—all handpicked for quality and value.",
+      "PT Hub stocks three curated collections: women's dresses and suit sets, artificial kundan and pearl jewellery, and smart Chinese home and kitchen utilities.",
   },
   {
     id: "item-2",
     title: "How do I place an order?",
     content:
-      "Browse any collection, watch the product video preview, and tap 'Order via WhatsApp'. It opens a pre-filled WhatsApp message with the item name and price so we can confirm availability, sizing, or color right away.",
+      "Open any item, watch its product video preview, and tap Order via WhatsApp. A pre-filled chat opens with the item name and price so we can confirm availability, size, or color directly.",
   },
   {
     id: "item-3",
-    title: "How do you handle delivery and payments?",
+    title: "How do delivery and payments work?",
     content:
-      "All orders are confirmed personally on WhatsApp so you get tailored shipping updates. We accept UPI, bank transfers, and Cash on Delivery (COD) for Barnala and nearby areas.",
+      "Orders are confirmed personally on WhatsApp with clear dispatch updates. We accept UPI and bank transfers.",
   },
   {
     id: "item-4",
-    title: "Can I see close-up photos or videos of dresses and jewellery before buying?",
+    title: "Can I ask for close-up videos before buying?",
     content:
-      "Yes! Every listing includes a real product video, and when you message us on WhatsApp we are happy to share extra close-up clips, fabric drape views, or styling suggestions before you confirm.",
+      "Yes. Every listing already includes a real clip, and on WhatsApp we are happy to record extra close-ups of fabric weave, embroidery, or stone finish before you confirm.",
   },
   {
     id: "item-5",
-    title: "What kinds of Chinese products and artificial jewellery do you carry?",
+    title: "What kinds of Chinese finds do you stock?",
     content:
-      "Our Chinese Finds range from aesthetic home & kitchen organizers to smart beauty helpers. Our artificial jewellery spans lightweight kundan, pearl drops, festive chokers, and everyday statement pieces.",
+      "Home and kitchen organizers, airtight grain canisters, compact desk trays, cleaning tools, and practical daily helpers picked for build quality and everyday usefulness.",
   },
 ];
 
@@ -48,73 +47,77 @@ export default function Faqs() {
   const [openId, setOpenId] = useState<string | null>("item-1");
 
   const toggleQuestion = (id: string) => {
-    setOpenId(openId === id ? null : id);
+    setOpenId((prev) => (prev === id ? null : id));
   };
 
   return (
-    <section className="mx-auto w-full max-w-3xl space-y-4 sm:space-y-6 px-3.5 sm:px-6 lg:px-8 py-7 sm:py-10 md:py-14 font-sans">
-      <div className="space-y-2 sm:space-y-3 text-center sm:text-left">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80">
-          <LuCircleHelp className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-blue-600" />
-          <span>Support Center</span>
+    <section
+      aria-label="Frequently asked questions"
+      className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] py-16 sm:py-24 lg:py-28"
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+        <div className="lg:col-span-4">
+          <h2 className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.03em] text-[#11161e] lg:sticky lg:top-28">
+            Common questions.
+          </h2>
+          <p className="mt-4 text-sm sm:text-base text-[var(--c-muted)] max-w-xs leading-relaxed">
+            Ordering, payments, dispatch updates, and how our video previews
+            work.
+          </p>
         </div>
-        <h2 className="font-display font-bold text-xl sm:text-4xl text-slate-900 tracking-tight">
-          Frequently Asked{" "}
-          <span className="italic font-semibold text-blue-600">Questions</span>
-        </h2>
-        <p className="max-w-2xl text-xs sm:text-sm md:text-base text-slate-600 leading-relaxed">
-          Everything you need to know about ordering our dresses, artificial
-          jewellery, and Chinese lifestyle imports.
-        </p>
-      </div>
 
-      <div className="rounded-2xl sm:rounded-3xl border border-slate-200/80 bg-white/95 divide-y divide-slate-100 overflow-hidden shadow-sm backdrop-blur-sm">
-        {FAQ_QUESTIONS.map((item) => {
-          const isOpen = openId === item.id;
-          return (
-            <div
-              key={item.id}
-              className={cn(
-                "transition-colors duration-200 border-l-2",
-                isOpen
-                  ? "border-l-blue-600 bg-blue-50/25"
-                  : "border-l-transparent",
-              )}
-            >
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={`faq-panel-${item.id}`}
-                onClick={() => toggleQuestion(item.id)}
-                className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4.5 text-left text-xs sm:text-base font-bold text-slate-900 hover:text-blue-600 focus:outline-none transition-colors cursor-pointer"
-              >
-                <span>{item.title}</span>
-                <LuChevronDown
-                  className={cn(
-                    "h-4 w-4 sm:h-4.5 sm:w-4.5 shrink-0 text-slate-400 transition-transform duration-250",
-                    isOpen && "rotate-180 text-blue-600",
-                  )}
-                />
-              </button>
+        <div className="lg:col-span-8 border-t border-[var(--c-line)] divide-y divide-[var(--c-line)]">
+          {FAQ_QUESTIONS.map((item) => {
+            const isOpen = openId === item.id;
+            return (
+              <div key={item.id}>
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-controls={`faq-panel-${item.id}`}
+                  onClick={() => toggleQuestion(item.id)}
+                  className="group flex w-full items-center justify-between gap-6 py-5 sm:py-6 text-left cursor-pointer focus-visible:outline-offset-2"
+                >
+                  <span
+                    className={cn(
+                      "font-display text-lg sm:text-2xl leading-snug tracking-[-0.015em] transition-colors duration-200",
+                      isOpen
+                        ? "text-[#2563eb]"
+                        : "text-[#11161e] group-hover:text-[#2563eb]",
+                    )}
+                  >
+                    {item.title}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                      isOpen
+                        ? "border-[#2563eb] bg-[#2563eb] text-white rotate-45"
+                        : "border-[var(--c-line-strong)] text-[#11161e] group-hover:border-[#2563eb] group-hover:text-[#2563eb]",
+                    )}
+                  >
+                    <LuPlus className="h-4 w-4" />
+                  </span>
+                </button>
 
-              <motion.div
-                id={`faq-panel-${item.id}`}
-                role="region"
-                initial={false}
-                animate={{
-                  height: isOpen ? "auto" : 0,
-                  opacity: isOpen ? 1 : 0,
-                }}
-                transition={{ duration: 0.25, ease: [0.04, 0.62, 0.23, 0.98] }}
-                className="overflow-hidden px-4 sm:px-6"
-              >
-                <div className="pb-3.5 sm:pb-4.5 text-[11px] sm:text-sm text-slate-600 leading-relaxed">
-                  {item.content}
+                {/* Interruptible CSS grid-template-rows disclosure */}
+                <div
+                  id={`faq-panel-${item.id}`}
+                  role="region"
+                  data-open={isOpen}
+                  className="faq-panel"
+                >
+                  <div className="faq-panel-inner">
+                    <p className="pb-6 pr-8 text-sm sm:text-base text-[var(--c-muted)] leading-[1.65] max-w-2xl">
+                      {item.content}
+                    </p>
+                  </div>
                 </div>
-              </motion.div>
-            </div>
-          );
-        })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

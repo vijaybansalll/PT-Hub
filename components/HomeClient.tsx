@@ -3,7 +3,8 @@
 import { useState, useMemo, useCallback } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { LuArrowRight, LuShoppingBag, LuSparkles } from "react-icons/lu";
+import { motion } from "framer-motion";
+import { LuArrowRight } from "react-icons/lu";
 import Navbar from "@/components/Navbar";
 import ProductCard from "@/components/ProductCard";
 import FloatingContact from "@/components/FloatingContact";
@@ -19,14 +20,16 @@ const ProductModal = dynamic(() => import("@/components/ProductModal"), {
 
 interface HomeClientProps {
   initialProducts: Product[];
-  children?: React.ReactNode;
   heroSlot?: React.ReactNode;
+  storySlot?: React.ReactNode;
   promisesSlot?: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export default function HomeClient({
   initialProducts,
   heroSlot,
+  storySlot,
   promisesSlot,
   children,
 }: HomeClientProps) {
@@ -76,35 +79,35 @@ export default function HomeClient({
   }, [selectedProduct]);
 
   return (
-    <div className="animate-fade-in">
-      <div className="min-h-screen bg-slate-50 text-slate-900 transition-colors duration-300 font-sans">
-        <Navbar favoritesCount={favorites.length} />
+    <div className="min-h-screen bg-[var(--c-bg)] text-[var(--c-fg)] font-sans">
+      <Navbar favoritesCount={favorites.length} />
 
+      <main id="main-content" tabIndex={-1}>
         {heroSlot}
 
-        <main
+        {/* Section 3: Latest Arrivals Filterable Gallery */}
+        <section
           id="storefront-main"
-          className="relative z-0 mx-auto max-w-7xl px-3.5 sm:px-6 lg:px-8 py-5 sm:py-8 md:py-14 scroll-mt-16"
+          aria-label="Latest arrivals"
+          className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] py-16 sm:py-24 lg:py-28 scroll-mt-16"
         >
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3.5 sm:gap-6 mb-5 sm:mb-8 md:mb-10">
-            <div>
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-0.5 sm:px-3.5 sm:py-1 text-[10px] sm:text-xs font-semibold text-blue-700 border border-blue-200/80 mb-2 sm:mb-3">
-                <LuSparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-blue-600" />
-                <span>Curated Highlights</span>
-              </div>
-              <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">
-                Latest{" "}
-                <span className="italic font-semibold text-blue-600">
-                  Arrivals
-                </span>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[var(--c-line)]">
+            <div className="max-w-2xl">
+              <h2 className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]">
+                Latest arrivals.
               </h2>
-              <p className="mt-1 sm:mt-2 text-xs sm:text-sm md:text-base text-slate-600 max-w-2xl">
-                Fresh arrivals across women&apos;s dresses, artificial jewellery,
-                and clever Chinese products ready to style and enjoy.
+              <p className="mt-3 text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
+                Fresh dresses, artificial jewellery, and smart Chinese home
+                finds ready to watch and order.
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 scrollbar-none">
+            {/* Interruptible spring-animated underline tabs */}
+            <div
+              role="tablist"
+              aria-label="Filter arrivals by collection"
+              className="flex flex-wrap items-center gap-x-1 gap-y-1 sm:gap-2 pb-1"
+            >
               {CATEGORY_LIST.map((category) => {
                 const meta = getCategoryMeta(category);
                 const isActive = activeTab === category;
@@ -112,25 +115,33 @@ export default function HomeClient({
                   <button
                     key={category}
                     type="button"
+                    role="tab"
+                    aria-selected={isActive}
                     onClick={() => setActiveTab(category)}
                     className={cn(
-                      "shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-sm font-semibold transition-all cursor-pointer border",
+                      "relative shrink-0 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-medium transition-colors duration-200 cursor-pointer",
                       isActive
-                        ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-transparent shadow-md shadow-blue-600/20"
-                        : "bg-white text-slate-600 border-slate-200 hover:bg-blue-50 hover:text-slate-900",
+                        ? "text-[#11161e] font-semibold"
+                        : "text-[var(--c-muted)] hover:text-[#11161e]",
                     )}
                   >
-                    <span>{meta.shortLabel}</span>
-                    <span
-                      className={cn(
-                        "rounded-full px-1.5 py-0.5 text-[9px] sm:text-[10px] font-bold leading-none",
-                        isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-slate-100 text-slate-500",
-                      )}
-                    >
-                      {categoryCounts[category] || 0}
+                    <span className="relative z-10 inline-flex items-center gap-1.5">
+                      <span>{meta.shortLabel}</span>
+                      <span className="text-xs tabular-nums text-[var(--c-muted)]">
+                        {categoryCounts[category] || 0}
+                      </span>
                     </span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="home-arrivals-underline"
+                        transition={{
+                          type: "spring",
+                          stiffness: 420,
+                          damping: 36,
+                        }}
+                        className="absolute bottom-0 left-2 right-2 h-[2px] bg-[#2563eb]"
+                      />
+                    )}
                   </button>
                 );
               })}
@@ -138,22 +149,23 @@ export default function HomeClient({
           </div>
 
           {featuredProducts.length === 0 ? (
-            <div className="rounded-2xl sm:rounded-3xl border border-dashed border-blue-200 bg-white/80 p-7 sm:p-10 text-center">
-              <p className="font-display text-lg sm:text-xl font-bold text-slate-900">
-                No items in this collection yet
+            <div className="mt-10 rounded-md border border-dashed border-[var(--c-line-strong)] bg-white/70 p-10 text-center">
+              <p className="font-display text-2xl text-[#11161e]">
+                No items in this collection yet.
               </p>
-              <p className="mt-1 text-xs sm:text-sm text-slate-600">
-                Switch collections or explore the full boutique catalog.
+              <p className="mt-2 text-sm text-[var(--c-muted)]">
+                Switch collections or explore the full catalog.
               </p>
               <button
+                type="button"
                 onClick={() => setActiveTab("All")}
-                className="mt-4 inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2 text-xs font-bold text-white hover:bg-blue-500 transition-colors cursor-pointer"
+                className="btn-flood mt-5 inline-flex items-center gap-2 rounded-sm bg-[#11161e] text-[#f6f5f1] px-6 py-3 text-sm font-medium cursor-pointer [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
               >
-                Show All Drops
+                Show all arrivals
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8">
+            <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
               {featuredProducts.map((product) => (
                 <ProductCard
                   key={product.id}
@@ -166,38 +178,41 @@ export default function HomeClient({
             </div>
           )}
 
-          <div className="mt-6 sm:mt-10 md:mt-14 text-center flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-10 sm:mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--c-line)] pt-8">
+            <p className="text-sm text-[var(--c-muted)] tabular-nums">
+              Showing {featuredProducts.length} of {initialProducts.length}{" "}
+              items in the showroom.
+            </p>
             <Link
               href={
                 activeTab === "All"
                   ? "/products"
                   : `/products?category=${encodeURIComponent(activeTab)}`
               }
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-2.5 sm:px-8 sm:py-3.5 text-xs sm:text-base font-bold text-white transition-all cursor-pointer hover:scale-[1.02] active:scale-95 shadow-lg shadow-blue-600/25"
+              className="btn-flood inline-flex items-center gap-2.5 rounded-sm bg-[#11161e] text-[#f6f5f1] px-6 py-3.5 text-sm font-medium [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
             >
-              <LuShoppingBag className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
-              <span>View Full Catalog ({initialProducts.length} items)</span>
-              <LuArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span>View full catalog ({initialProducts.length})</span>
+              <LuArrowRight className="btn-arrow h-4 w-4" />
             </Link>
           </div>
+        </section>
 
-          {promisesSlot}
-        </main>
-
-        <ProductModal
-          product={selectedProduct}
-          onClose={handleCloseModal}
-          isFavorite={
-            selectedProduct ? favoriteSet.has(selectedProduct.id) : false
-          }
-          onToggleFavorite={handleToggleSelectedFavorite}
-          onBuyNow={handleBuySelected}
-        />
-
+        {storySlot}
+        {promisesSlot}
         {children}
+      </main>
 
-        <FloatingContact />
-      </div>
+      <ProductModal
+        product={selectedProduct}
+        onClose={handleCloseModal}
+        isFavorite={
+          selectedProduct ? favoriteSet.has(selectedProduct.id) : false
+        }
+        onToggleFavorite={handleToggleSelectedFavorite}
+        onBuyNow={handleBuySelected}
+      />
+
+      <FloatingContact />
     </div>
   );
 }

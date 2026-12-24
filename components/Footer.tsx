@@ -1,8 +1,7 @@
-import React from "react";
 import Link from "next/link";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa6";
 import { LuPhone } from "react-icons/lu";
-import Logo from "./Logo";
+import FooterWordmark from "./FooterWordmark";
 
 export default function Footer() {
   const phone = process.env.CONTACT_PHONE || "+91 78890 28597";
@@ -23,62 +22,56 @@ export default function Footer() {
     { label: "Bestsellers", href: "/products?popular=1" },
   ];
 
-  const socialLinks = [
-    {
-      label: "Instagram",
-      href: "https://www.instagram.com/pthubb",
-      icon: <FaInstagram className="h-4 w-4" />,
-    },
-    {
-      label: "WhatsApp",
-      href: `https://wa.me/${whatsapp}`,
-      icon: <FaWhatsapp className="h-4 w-4" />,
-    },
-    {
-      label: "Phone Call",
-      href: `tel:${cleanPhone}`,
-      icon: <LuPhone className="h-4 w-4" />,
-    },
-  ];
-
   return (
-    <footer className="mt-auto border-t border-slate-200/80 bg-white text-slate-600 transition-colors duration-300 w-full font-sans py-8 md:py-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-8 border-b border-slate-100">
-          {/* Brand Column */}
-          <div className="space-y-3">
-            <Logo />
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-xs">
-              Curated women&apos;s dresses, radiant artificial jewellery, and
-              clever Chinese lifestyle finds with real video previews.
+    <footer className="mt-auto border-t border-[var(--c-line)] bg-[var(--c-bg)] text-[#11161e] w-full">
+      <div className="mx-auto max-w-[1440px] px-[var(--gutter)] pt-14 sm:pt-20 pb-10">
+        {/* Top architectural link grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-[var(--c-line)]">
+          <div className="lg:col-span-5 space-y-4">
+            <p className="text-sm sm:text-base text-[var(--c-muted)] max-w-sm leading-relaxed">
+              Curated women&apos;s dresses, kundan and pearl jewellery, and smart
+              Chinese home finds from Barnala. Real video previews before every
+              order.
             </p>
-            <div className="flex items-center gap-2 pt-1">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  aria-label={social.label}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-slate-50 text-slate-600 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200 transition-all hover:scale-105 shadow-2xs cursor-pointer"
-                >
-                  {social.icon}
-                </a>
-              ))}
+            <div className="flex items-center gap-3 pt-1">
+              <a
+                aria-label="Instagram"
+                href="https://www.instagram.com/pthubb"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--c-line-strong)] text-[#11161e] hover:bg-[#11161e] hover:text-[#f6f5f1] transition-colors"
+              >
+                <FaInstagram className="h-4 w-4" />
+              </a>
+              <a
+                aria-label="WhatsApp"
+                href={`https://wa.me/${whatsapp}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--c-line-strong)] text-[#11161e] hover:bg-[#11161e] hover:text-[#f6f5f1] transition-colors"
+              >
+                <FaWhatsapp className="h-4 w-4" />
+              </a>
+              <a
+                aria-label="Phone call"
+                href={`tel:${cleanPhone}`}
+                className="flex h-10 w-10 items-center justify-center rounded-sm border border-[var(--c-line-strong)] text-[#11161e] hover:bg-[#11161e] hover:text-[#f6f5f1] transition-colors"
+              >
+                <LuPhone className="h-4 w-4" />
+              </a>
             </div>
           </div>
 
-          {/* Shop Column */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
+          <div className="lg:col-span-2">
+            <h3 className="text-sm font-semibold text-[#11161e] mb-4">
               Collections
             </h3>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+            <ul className="space-y-2.5 text-sm text-[var(--c-muted)]">
               {shopLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="hover:text-blue-600 transition-colors"
+                    className="nav-draw hover:text-[#11161e] transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -87,17 +80,16 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Quick Links Column */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
-              Quick Links
+          <div className="lg:col-span-2">
+            <h3 className="text-sm font-semibold text-[#11161e] mb-4">
+              Explore
             </h3>
-            <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+            <ul className="space-y-2.5 text-sm text-[var(--c-muted)]">
               {quickLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
-                    className="hover:text-blue-600 transition-colors"
+                    className="nav-draw hover:text-[#11161e] transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -106,40 +98,40 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Direct Concierge Column */}
-          <div>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
-              Order Support
+          <div className="lg:col-span-3">
+            <h3 className="text-sm font-semibold text-[#11161e] mb-4">
+              Counter &amp; Support
             </h3>
-            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed mb-3">
-              Questions about sizing, styling, or COD availability? Reach out
-              directly on WhatsApp.
+            <p className="text-sm text-[var(--c-muted)] leading-relaxed mb-3">
+              Barnala, Punjab. UPI and bank transfer confirmed directly on
+              WhatsApp.
             </p>
-            <div className="space-y-1.5 text-xs sm:text-sm font-semibold text-slate-800">
+            <div className="space-y-2 text-sm font-medium text-[#11161e]">
               <a
                 href={`tel:${cleanPhone}`}
-                className="flex items-center gap-2 hover:text-blue-600 transition-colors"
+                className="inline-link block w-fit tabular-nums"
               >
-                <LuPhone className="h-3.5 w-3.5 text-blue-600" />
-                <span>{phone}</span>
+                {phone}
               </a>
               <a
                 href={`https://wa.me/${whatsapp}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 hover:text-emerald-600 transition-colors"
+                className="inline-link block w-fit"
               >
-                <FaWhatsapp className="h-4 w-4 text-emerald-600" />
-                <span>WhatsApp Concierge</span>
+                WhatsApp Concierge
               </a>
             </div>
           </div>
         </div>
 
-        {/* Lower footer copyright */}
-        <div className="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-center text-slate-400 text-[11px] sm:text-xs">
-          <p>&copy; {new Date().getFullYear()} PT Hub. All rights reserved.</p>
-          <p>Chinese Finds • Artificial Jewellery • Women&apos;s Dresses</p>
+        {/* Monumental staggered display wordmark matching the ptHub logo */}
+        <FooterWordmark />
+
+        {/* Bottom colophon (right padding keeps floating contact button clear on desktop) */}
+        <div className="pt-4 border-t border-[var(--c-line)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-[var(--c-muted)] lg:pr-20">
+          <p>&copy; {new Date().getFullYear()} PT Hub, Barnala. All rights reserved.</p>
+          <p>Dresses, artificial jewellery, and smart Chinese finds.</p>
         </div>
       </div>
     </footer>

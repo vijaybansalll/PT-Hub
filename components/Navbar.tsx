@@ -2,12 +2,11 @@
 
 import { useState, useEffect, useCallback } from "react";
 import dynamic from "next/dynamic";
-import { LuHeart, LuUser, LuSearch } from "react-icons/lu";
 import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
+import { LuHeart, LuUser, LuSearch } from "react-icons/lu";
 import Logo from "./Logo";
 import { cn } from "@/app/utils/cn";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CATEGORY_LIST, getCategoryMeta } from "@/app/utils/categories";
 import { checkClientSession } from "@/app/utils/clientAuth";
 
@@ -51,14 +50,9 @@ export default function Navbar({
     if (!isHome) return;
 
     const updateNavbarState = () => {
-      const heroEl = document.getElementById("hero-section");
-      if (!heroEl) {
-        setHasScrolledPastHero(window.scrollY > 240);
-        return;
-      }
-      const rect = heroEl.getBoundingClientRect();
-      // Reveal solid navbar background once the user has scrolled past the hero section
-      setHasScrolledPastHero(rect.bottom <= 72);
+      // Transition to solid limestone right as scrolling begins so the header
+      // never floats transparently over scrolling hero headlines on phones.
+      setHasScrolledPastHero(window.scrollY > 40);
     };
 
     updateNavbarState();
@@ -75,10 +69,10 @@ export default function Navbar({
 
   const handleCategoryClick = useCallback(
     (category: string) => {
-      if (pathname === "/products") {
-        if (setSelectedCategory) {
-          setSelectedCategory(category);
-        }
+      if (pathname === "/products" && setSelectedCategory) {
+        setSelectedCategory(category);
+      } else if (category === "All") {
+        router.push("/products");
       } else {
         router.push(`/products?category=${encodeURIComponent(category)}`);
       }
@@ -90,108 +84,110 @@ export default function Navbar({
     <>
       <header
         className={cn(
-          "z-40 w-full transition-all duration-300",
+          "z-40 w-full transition-[background-color,border-color,color,box-shadow] duration-300 ease-out",
           isHome ? "fixed top-0 left-0 right-0" : "sticky top-0",
           isTransparent
-            ? "bg-transparent border-b border-transparent"
-            : "bg-white/90 backdrop-blur-xl border-b border-slate-200/80 shadow-xs",
+            ? "bg-transparent border-b border-white/15 text-white"
+            : "bg-[#f6f5f1]/94 backdrop-blur-md border-b border-[#11161e]/12 text-[#11161e]",
         )}
       >
-        <div className="mx-auto flex h-14 sm:h-16 md:h-18 max-w-7xl items-center justify-between px-3.5 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 md:h-18 max-w-[1440px] items-center justify-between px-[var(--gutter)]">
           <Logo inverted={isTransparent} />
 
-          {/* Category Navigation (Desktop) */}
-          <Tabs
-            value={selectedCategory}
-            onValueChange={handleCategoryClick}
-            className="hidden md:flex"
+          {/* Desktop editorial navigation */}
+          <nav
+            aria-label="Primary collections"
+            className="hidden md:flex items-center gap-7 lg:gap-9"
           >
-            <TabsList
-              className={cn(
-                "p-1 rounded-full border flex gap-1 transition-all duration-300",
-                isTransparent
-                  ? "bg-white/15 backdrop-blur-md border-white/25"
-                  : "bg-slate-100/90 border-slate-200/80 shadow-2xs",
-              )}
-            >
-              {categories.map((category) => {
-                const meta = getCategoryMeta(category);
-                const isActive = selectedCategory === category;
+            {categories.map((category) => {
+              const meta = getCategoryMeta(category);
+              const isCurrent =
+                pathname === "/products" && selectedCategory === category;
+
+              if (pathname === "/products" && setSelectedCategory) {
                 return (
-                  <TabsTrigger
+                  <button
                     key={category}
-                    value={category}
+                    type="button"
+                    onClick={() => handleCategoryClick(category)}
+                    aria-current={isCurrent ? "page" : undefined}
                     className={cn(
-                      "px-4 py-1.5 text-sm font-medium rounded-full cursor-pointer transition-all",
-                      "data-active:bg-gradient-to-r data-active:from-blue-600 data-active:to-indigo-600 data-active:text-white data-active:font-semibold data-active:shadow-sm data-active:shadow-blue-600/25",
-                      isActive
-                        ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-sm shadow-blue-600/25"
-                        : isTransparent
-                          ? "text-white/90 hover:text-white hover:bg-white/15"
-                          : "text-slate-600 hover:text-slate-900 hover:bg-blue-50/70",
+                      "nav-draw text-sm font-medium tracking-[-0.01em] cursor-pointer transition-colors duration-200",
+                      isCurrent
+                        ? "text-[#2563eb] font-semibold"
+                        : "text-[#11161e]/78 hover:text-[#11161e]",
                     )}
                   >
                     {meta.shortLabel}
-                  </TabsTrigger>
+                  </button>
                 );
-              })}
-            </TabsList>
-          </Tabs>
+              }
 
-          {/* Action Controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
-            <Link
-              href="/products"
-              className={cn(
-                "hidden sm:inline-flex items-center rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-300",
-                isTransparent
-                  ? "bg-white/15 hover:bg-white/25 text-white border-white/25 backdrop-blur-md"
-                  : "bg-blue-50 hover:bg-blue-100 text-blue-700 border-blue-200/80",
-              )}
-            >
-              Shop Catalog
-            </Link>
+              const href =
+                category === "All"
+                  ? "/products"
+                  : `/products?category=${encodeURIComponent(category)}`;
 
+              return (
+                <Link
+                  key={category}
+                  href={href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={cn(
+                    "nav-draw text-sm font-medium tracking-[-0.01em] transition-colors duration-200",
+                    isTransparent
+                      ? "text-white/90 hover:text-white"
+                      : "text-[#11161e]/80 hover:text-[#11161e]",
+                  )}
+                >
+                  {meta.shortLabel}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Utility controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label="Search catalog"
               title="Search catalog"
               className={cn(
-                "flex h-8.5 w-8.5 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition-all duration-300 cursor-pointer",
+                "flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-sm border transition-colors duration-200 cursor-pointer",
                 isTransparent
-                  ? "border-white/25 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white"
-                  : "border-slate-200 bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 shadow-2xs",
+                  ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
+                  : "border-[#11161e]/15 bg-white text-[#11161e] hover:border-[#2563eb] hover:text-[#2563eb]",
               )}
             >
-              <LuSearch className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
+              <LuSearch className="h-4 w-4" />
             </button>
 
             <Link
               href="/favorites"
+              aria-label={`Saved wishlist (${favoritesCount} items)`}
+              title="Saved wishlist"
               className={cn(
-                "relative flex h-8.5 w-8.5 sm:h-10 sm:w-10 items-center justify-center rounded-full border transition-all duration-300 cursor-pointer",
+                "relative flex h-9 items-center justify-center gap-1.5 rounded-sm border px-2.5 sm:h-10 sm:px-3.5 text-xs font-medium transition-colors duration-200 cursor-pointer",
                 isTransparent
-                  ? "border-white/25 bg-white/15 hover:bg-white/25 backdrop-blur-md"
-                  : "border-slate-200 bg-white hover:bg-blue-50 shadow-2xs",
+                  ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
+                  : "border-[#11161e]/15 bg-white text-[#11161e] hover:border-[#2563eb] hover:text-[#2563eb]",
               )}
-              title="View Favorites"
             >
               <LuHeart
                 className={cn(
-                  "h-4 w-4 sm:h-5 sm:w-5 transition-colors",
+                  "h-4 w-4 transition-colors",
                   favoritesCount > 0
                     ? isTransparent
                       ? "fill-white text-white"
-                      : "fill-blue-600 text-blue-600"
-                    : isTransparent
-                      ? "text-white"
-                      : "text-slate-600",
+                      : "fill-[#2563eb] text-[#2563eb]"
+                    : "",
                 )}
               />
+              <span className="hidden sm:inline">Saved</span>
               {favoritesCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4.5 w-4.5 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-blue-600 text-[9px] sm:text-[10px] font-bold text-white shadow-sm shadow-blue-600/30">
-                  {favoritesCount}
+                <span className="tabular-nums font-semibold">
+                  ({favoritesCount})
                 </span>
               )}
             </Link>
@@ -199,15 +195,16 @@ export default function Navbar({
             {isLoggedIn && (
               <Link
                 href="/dashboard"
-                className={cn(
-                  "relative flex h-8.5 w-8.5 sm:h-10 sm:w-10 items-center justify-center rounded-full border hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer",
-                  isTransparent
-                    ? "border-white/25 bg-white/15 hover:bg-white/25 backdrop-blur-md text-white"
-                    : "border-slate-200 bg-white hover:bg-blue-50 text-slate-600 hover:text-blue-600 shadow-2xs",
-                )}
+                aria-label="Admin dashboard"
                 title="Go to Dashboard"
+                className={cn(
+                  "flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-sm border transition-colors duration-200 cursor-pointer",
+                  isTransparent
+                    ? "border-white/25 bg-white/10 text-white hover:bg-white/20"
+                    : "border-[#11161e]/15 bg-white text-[#11161e] hover:border-[#2563eb] hover:text-[#2563eb]",
+                )}
               >
-                <LuUser className="h-4 w-4 sm:h-5 sm:w-5 transition-colors" />
+                <LuUser className="h-4 w-4" />
               </Link>
             )}
           </div>
