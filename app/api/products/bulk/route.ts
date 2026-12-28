@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
+import mongoose from "mongoose";
 import { z } from "zod";
 import { connectDB } from "@/app/utils/db";
 import { ProductModel } from "@/app/models/Product";
@@ -38,6 +39,16 @@ function getErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
+function buildBulkLookupFilter(ids: string[]) {
+  const objectIds = ids.filter((id) => mongoose.Types.ObjectId.isValid(id));
+  if (objectIds.length === 0) {
+    return { id: { $in: ids } };
+  }
+  return {
+    $or: [{ id: { $in: ids } }, { _id: { $in: objectIds } }],
+  };
+}
+
 // PATCH /api/products/bulk - Bulk update selected products (Protected)
 export async function PATCH(request: Request) {
   try {
@@ -64,7 +75,7 @@ export async function PATCH(request: Request) {
     await connectDB();
 
     const result = await ProductModel.updateMany(
-      { id: { $in: ids } },
+      buildBulkLookupFilter(ids),
       { $set: setPayload },
     );
 
@@ -104,7 +115,8 @@ export async function DELETE(request: Request) {
     const { ids } = parsed.data;
     await connectDB();
 
-    const existing = await ProductModel.find({ id: { $in: ids } })
+    const filter = buildBulkLookupFilter(ids);
+    const existing = await ProductModel.find(filter)
       .select("id video")
       .lean<{ id: string; video?: string }[]>();
 
@@ -115,7 +127,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const deleteResult = await ProductModel.deleteMany({ id: { $in: ids } });
+    const deleteResult = await ProductModel.deleteMany(filter);
 
     const candidateVideos = Array.from(
       new Set(

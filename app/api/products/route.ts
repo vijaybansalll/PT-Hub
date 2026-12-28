@@ -6,6 +6,8 @@ import { ProductModel } from "@/app/models/Product";
 import { checkSession } from "@/app/utils/auth";
 import { fetchAllProductsFromDB, serializeProduct } from "@/app/utils/productsServer";
 
+export const dynamic = "force-dynamic";
+
 const createProductSchema = z.object({
   name: z.string().trim().min(1, "Product name is required"),
   category: z.enum(["Utilities", "Jewellery", "Dresses"]),

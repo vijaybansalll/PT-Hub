@@ -1,41 +1,39 @@
 import { Product } from "@/app/data";
 
 let inflightRequest: Promise<Product[]> | null = null;
-let cachedProducts: Product[] | null = null;
+let inflightToken = 0;
 
 /**
- * Fetches the product catalog on the client with automatic in-flight
- * deduplication so concurrent mounts share a single network request.
+ * Fetches the live product catalog on the client with `cache: "no-store"`
+ * and in-flight deduplication so concurrent mounts share one fresh request
+ * without serving stale deleted products across navigations or tabs.
  */
 export async function getProducts(options?: {
   forceRefresh?: boolean;
 }): Promise<Product[]> {
   const forceRefresh = options?.forceRefresh ?? false;
 
-  if (!forceRefresh && cachedProducts) {
-    return cachedProducts;
-  }
-
   if (!forceRefresh && inflightRequest) {
     return inflightRequest;
   }
 
+  const token = ++inflightToken;
   const requestPromise = (async () => {
     try {
       const res = await fetch("/api/products", {
-        cache: forceRefresh ? "no-store" : "default",
+        cache: "no-store",
       });
       if (!res.ok) {
         throw new Error("Failed to fetch products from API");
       }
-      const data = (await res.json()) as Product[];
-      cachedProducts = data;
-      return data;
+      return (await res.json()) as Product[];
     } catch (error) {
       console.error("Error fetching products from API:", error);
-      return cachedProducts ?? [];
+      return [];
     } finally {
-      inflightRequest = null;
+      if (inflightToken === token) {
+        inflightRequest = null;
+      }
     }
   })();
 
@@ -44,6 +42,6 @@ export async function getProducts(options?: {
 }
 
 export function invalidateClientProductsCache(): void {
-  cachedProducts = null;
+  inflightToken += 1;
   inflightRequest = null;
 }
