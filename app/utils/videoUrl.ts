@@ -18,15 +18,15 @@ export function getVideoThumbnailUrl(videoUrl: string): string | null {
   // Avoid duplicating transforms if already present
   const hasVersionFirst = /^v\d+\//.test(jpgRest);
   const transformedRest = hasVersionFirst
-    ? `so_0.2,f_auto,q_auto,w_480,c_limit/${jpgRest}`
-    : `so_0.2,f_auto,q_auto,w_480,c_limit/${jpgRest.replace(/^[^/]+\//, (seg) => (seg.includes("_") ? "" : seg))}`;
+    ? `so_0.2,f_auto,q_auto:good,w_900,c_limit/${jpgRest}`
+    : `so_0.2,f_auto,q_auto:good,w_900,c_limit/${jpgRest.replace(/^[^/]+\//, (seg) => (seg.includes("_") ? "" : seg))}`;
 
   return `${prefix}${CLOUDINARY_VIDEO_SEGMENT}${transformedRest}`;
 }
 
 /**
- * Ensures Cloudinary videos streamed inside the modal are served as compact
- * WebM with reduced resolution and bitrate, including legacy MP4 uploads.
+ * Ensures Cloudinary videos streamed inside the modal are served as crisp
+ * HD WebM (up to 1080p with q_auto:good), including legacy MP4 uploads.
  */
 export function getOptimizedVideoUrl(videoUrl: string): string {
   if (!videoUrl || !videoUrl.includes(CLOUDINARY_VIDEO_SEGMENT)) {
@@ -46,5 +46,5 @@ export function getOptimizedVideoUrl(videoUrl: string): string {
     return `${prefix}${CLOUDINARY_VIDEO_SEGMENT}${webmPath}${hash}`;
   }
 
-  return `${prefix}${CLOUDINARY_VIDEO_SEGMENT}f_webm,q_auto:eco,w_540,c_limit/${webmPath}${hash}`;
+  return `${prefix}${CLOUDINARY_VIDEO_SEGMENT}f_webm,q_auto:good,w_1080,c_limit/${webmPath}${hash}`;
 }

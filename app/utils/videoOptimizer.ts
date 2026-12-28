@@ -8,13 +8,13 @@ export interface VideoOptimizationResult {
   height: number;
 }
 
-const TARGET_MAX_WIDTH = 540;
-const TARGET_MAX_HEIGHT = 960;
-const TARGET_VIDEO_BITRATE = 550_000; // ~550 kbps compact web stream
-const TARGET_AUDIO_BITRATE = 48_000;
-const TARGET_FPS = 24;
-const SKIP_CLIENT_SIZE_BYTES = 1 * 1024 * 1024; // Already tiny (< 1MB WebM)
-const MAX_CLIENT_DURATION_SECONDS = 45; // Avoid long 1x waits on lengthy clips
+const TARGET_MAX_WIDTH = 1080;
+const TARGET_MAX_HEIGHT = 1920;
+const TARGET_VIDEO_BITRATE = 4_500_000; // 4.5 Mbps crisp HD stream
+const TARGET_AUDIO_BITRATE = 128_000; // 128 kbps clear audio
+const TARGET_FPS = 30;
+const SKIP_CLIENT_SIZE_BYTES = 15 * 1024 * 1024; // Preserve original quality under 15 MB
+const MAX_CLIENT_DURATION_SECONDS = 60; // Avoid long 1x waits on lengthy clips
 
 function pickSupportedMimeType(): string | null {
   if (typeof window === "undefined" || typeof MediaRecorder === "undefined") {
@@ -131,14 +131,12 @@ export async function optimizeVideoFile(
     const isAlreadyWebm =
       file.type.toLowerCase() === "video/webm" ||
       file.name.toLowerCase().endsWith(".webm");
-    const targetIsWebm = mimeType.startsWith("video/webm");
     const needsResize =
       srcWidth > TARGET_MAX_WIDTH || srcHeight > TARGET_MAX_HEIGHT;
     const needsReencode =
-      (!isAlreadyWebm && targetIsWebm) ||
-      originalSize > SKIP_CLIENT_SIZE_BYTES ||
       needsResize ||
-      estimatedBitrate > TARGET_VIDEO_BITRATE * 1.2;
+      originalSize > SKIP_CLIENT_SIZE_BYTES ||
+      estimatedBitrate > TARGET_VIDEO_BITRATE * 1.35;
 
     if (!needsReencode || duration > MAX_CLIENT_DURATION_SECONDS) {
       return fallback(srcWidth, srcHeight);

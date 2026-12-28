@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { checkSession } from "@/app/utils/auth";
 import { cloudinary } from "@/app/utils/cloudinary";
 
-// Store uploaded product videos as compact WebM to minimize file size and bandwidth
+// Store uploaded product videos in crisp HD WebM (1080p max, high quality)
 const VIDEO_UPLOAD_FORMAT = "webm";
-const VIDEO_UPLOAD_TRANSFORMATION = "c_limit,w_540,q_auto:eco";
+const VIDEO_UPLOAD_TRANSFORMATION = "c_limit,w_1080,q_auto:good";
 
 export async function POST() {
   try {
