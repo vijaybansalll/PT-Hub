@@ -1,4 +1,6 @@
 import { LuPlay, LuMessageCircle, LuPackageCheck } from "react-icons/lu";
+import StaggerTitle from "@/components/StaggerTitle";
+import MotionReveal from "@/components/MotionReveal";
 
 const STEPS = [
   {
@@ -33,12 +35,10 @@ export default function HowItWorks() {
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 pb-10 sm:pb-14 border-b border-[var(--c-line)] items-end">
         <div className="lg:col-span-7">
-          <h2
-            data-split="words"
+          <StaggerTitle
+            text="From clip to doorstep in three steps."
             className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]"
-          >
-            From clip to doorstep in three steps.
-          </h2>
+          />
         </div>
         <div className="lg:col-span-5 lg:text-right">
           <p className="text-sm sm:text-base text-[var(--c-muted)] max-w-md lg:ml-auto leading-relaxed">
@@ -52,10 +52,10 @@ export default function HowItWorks() {
         {STEPS.map((item, idx) => {
           const Icon = item.icon;
           return (
-            <li
+            <MotionReveal
+              as="li"
               key={item.step}
-              data-reveal="up"
-              data-delay={String(idx * 0.08)}
+              delay={idx * 0.08}
               className="py-8 sm:py-10 md:px-8 first:md:pl-0 last:md:pr-0 flex flex-col justify-between gap-6"
             >
               <div className="flex items-center justify-between">
@@ -76,7 +76,7 @@ export default function HowItWorks() {
                   {item.description}
                 </p>
               </div>
-            </li>
+            </MotionReveal>
           );
         })}
       </ol>

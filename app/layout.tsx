@@ -4,6 +4,7 @@ import "./globals.css";
 import { cn } from "@/app/utils/cn";
 import NavigationMenuMobile from "@/components/navigation-menu-08";
 import { PageLadderTransition } from "@/components/PageLadderTransition";
+import { Agentation } from "agentation";
 import { Motion } from "@/components/Motion";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -54,7 +55,7 @@ export const metadata: Metadata = {
   },
 };
 
-const flagsScript = `document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');`;
+const flagsScript = `document.documentElement.classList.add('js');`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -100,11 +101,6 @@ export default function RootLayout({
         {/* Synchronized 5-column ladder page transition (matches realestate-next) */}
         <PageLadderTransition />
 
-        {/* Non-blocking fine-pointer label follower (native cursor remains visible) */}
-        <div id="cursor" aria-hidden="true">
-          <span data-cursor-label />
-        </div>
-
         {children}
 
         <NavigationMenuMobile />
@@ -117,6 +113,9 @@ export default function RootLayout({
           }}
         />
         <Motion />
+        {process.env.NODE_ENV === "development" && (
+          <Agentation endpoint="http://localhost:4747" />
+        )}
       </body>
     </html>
   );

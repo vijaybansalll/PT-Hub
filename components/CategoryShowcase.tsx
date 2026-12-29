@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { LuArrowUpRight } from "react-icons/lu";
+import StaggerTitle from "@/components/StaggerTitle";
 import { cn } from "@/app/utils/cn";
 
 interface WorldPanel {
@@ -52,12 +53,10 @@ export default function CategoryShowcase() {
       className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] pt-16 sm:pt-24 lg:pt-28 pb-8 sm:pb-12"
     >
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 sm:pb-10 border-b border-[var(--c-line)]">
-        <h2
-          data-split="words"
+        <StaggerTitle
+          text="Three rooms, one counter."
           className="font-display text-[clamp(2rem,4vw,3.5rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]"
-        >
-          Three rooms, one counter.
-        </h2>
+        />
         <p className="max-w-md text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
           Move through each collection and open any piece to inspect its real
           video preview before ordering.

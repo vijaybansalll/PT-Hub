@@ -1,10 +1,16 @@
 "use client";
 
 import { useRef, useSyncExternalStore } from "react";
-import { gsap } from "gsap";
+import {
+  motion,
+  useAnimationFrame,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useVelocity,
+} from "framer-motion";
 import { LuStar } from "react-icons/lu";
-import { onScroll, prefersReducedMotion } from "@/lib/engine";
-import { usePage } from "@/lib/engine/next";
+import StaggerTitle from "@/components/StaggerTitle";
 
 interface Testimonial {
   id: string;
@@ -73,10 +79,18 @@ const TESTIMONIALS: Testimonial[] = [
 ];
 
 const emptySubscribe = () => () => {};
+const BASE_SPEED_PX_PER_SEC = 52;
 
 export default function Testimonials() {
   const trackRef = useRef<HTMLDivElement>(null);
-  const loopRef = useRef<gsap.core.Tween | null>(null);
+  const pausedRef = useRef(false);
+  const offsetPxRef = useRef(0);
+  const x = useMotionValue(0);
+  const reducedMotion = Boolean(useReducedMotion());
+
+  const { scrollY } = useScroll();
+  const scrollVelocity = useVelocity(scrollY);
+
   // Clone the track client-side only so SSR HTML carries each quote once
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -84,52 +98,43 @@ export default function Testimonials() {
     () => false,
   );
 
-  usePage(() => {
+  useAnimationFrame((_, delta) => {
+    if (reducedMotion || !mounted || pausedRef.current) return;
+
     const track = trackRef.current;
-    if (!track || prefersReducedMotion()) return;
+    if (!track) return;
 
-    const loop = gsap.to(track, {
-      xPercent: -50,
-      ease: "none",
-      duration: 44,
-      repeat: -1,
-    });
-    loopRef.current = loop;
+    const halfWidth = track.scrollWidth / 2;
+    if (halfWidth <= 0) return;
 
-    const off = onScroll(({ velocity }) => {
-      if (track.matches(":hover")) return;
-      const clamped = Math.min(Math.abs(velocity) / 14, 3.5);
-      const dir = velocity < -0.5 ? -1 : 1;
-      gsap.to(loop, {
-        timeScale: dir * (1 + clamped),
-        duration: 0.45,
-        overwrite: true,
-        onComplete: () => {
-          gsap.to(loop, { timeScale: 1, duration: 1.2, ease: "power2.out" });
-        },
-      });
-    });
+    const dt = Math.min(delta, 64) / 1000;
+    const rawVel = scrollVelocity.get();
+    const boost = Math.min(Math.abs(rawVel) / 600, 3.5);
+    const direction = rawVel < -40 ? -1 : 1;
 
-    return () => {
-      off();
-      loop.kill();
-      loopRef.current = null;
-    };
+    offsetPxRef.current -=
+      BASE_SPEED_PX_PER_SEC * (1 + boost) * direction * dt;
+
+    if (offsetPxRef.current <= -halfWidth) {
+      offsetPxRef.current += halfWidth;
+    } else if (offsetPxRef.current > 0) {
+      offsetPxRef.current -= halfWidth;
+    }
+
+    x.set(offsetPxRef.current);
   });
 
   return (
     <section
       aria-label="Customer stories"
-      className="w-full border-t border-[var(--c-line)] bg-[#efede6] py-16 sm:py-24 overflow-hidden"
+      className="w-full overflow-hidden border-t border-[var(--c-line)] bg-[#efede6] py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-[1440px] px-[var(--gutter)] mb-10 sm:mb-12 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <h2
-          data-split="words"
+      <div className="mx-auto mb-10 flex max-w-[1440px] flex-col justify-between gap-4 px-[var(--gutter)] sm:mb-12 md:flex-row md:items-end">
+        <StaggerTitle
+          text="Voices from Barnala."
           className="font-display text-[clamp(2rem,3.8vw,3.3rem)] leading-[1.0] tracking-[-0.03em] text-[#11161e]"
-        >
-          Voices from Barnala.
-        </h2>
-        <p className="max-w-md text-sm sm:text-base text-[var(--c-muted)] leading-relaxed">
+        />
+        <p className="max-w-md text-sm leading-relaxed text-[var(--c-muted)] sm:text-base">
           Real shoppers talking about fabric drape, kundan shine, and everyday
           home finds ordered on WhatsApp.
         </p>
@@ -138,25 +143,23 @@ export default function Testimonials() {
       <div
         className="w-full overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
         onMouseEnter={() => {
-          if (loopRef.current) {
-            gsap.to(loopRef.current, {
-              timeScale: 0,
-              duration: 0.35,
-              overwrite: true,
-            });
-          }
+          pausedRef.current = true;
         }}
         onMouseLeave={() => {
-          if (loopRef.current) {
-            gsap.to(loopRef.current, {
-              timeScale: 1,
-              duration: 0.6,
-              overwrite: true,
-            });
-          }
+          pausedRef.current = false;
+        }}
+        onFocusCapture={() => {
+          pausedRef.current = true;
+        }}
+        onBlurCapture={() => {
+          pausedRef.current = false;
         }}
       >
-        <div ref={trackRef} className="flex w-max gap-4 sm:gap-6 py-2">
+        <motion.div
+          ref={trackRef}
+          style={reducedMotion ? undefined : { x }}
+          className="flex w-max gap-4 py-2 will-change-transform sm:gap-6"
+        >
           {TESTIMONIALS.map((testimonial) => (
             <TestimonialCard key={testimonial.id} testimonial={testimonial} />
           ))}
@@ -168,7 +171,7 @@ export default function Testimonials() {
                 isClone
               />
             ))}
-        </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -184,10 +187,10 @@ function TestimonialCard({
   return (
     <figure
       aria-hidden={isClone || undefined}
-      className="w-[290px] sm:w-[390px] shrink-0 rounded-md border border-[var(--c-line)] bg-white p-6 sm:p-7 flex flex-col justify-between gap-6 transition-colors duration-200 hover:border-[#2563eb]/40"
+      className="flex w-[290px] shrink-0 flex-col justify-between gap-6 rounded-md border border-[var(--c-line)] bg-white p-6 transition-colors duration-200 hover:border-[#2563eb]/40 sm:w-[390px] sm:p-7"
     >
       <div>
-        <div className="flex items-center justify-between gap-2 mb-5">
+        <div className="mb-5 flex items-center justify-between gap-2">
           <div
             className="flex items-center gap-0.5"
             aria-label={`${testimonial.rating} out of 5 stars`}
@@ -205,7 +208,7 @@ function TestimonialCard({
           </span>
         </div>
 
-        <blockquote className="text-sm sm:text-[15px] text-[#11161e]/85 leading-[1.6]">
+        <blockquote className="text-sm leading-[1.6] text-[#11161e]/85 sm:text-[15px]">
           &ldquo;{testimonial.content}&rdquo;
         </blockquote>
       </div>
@@ -214,7 +217,7 @@ function TestimonialCard({
         <p className="font-display text-lg leading-none text-[#11161e]">
           {testimonial.name}
         </p>
-        <p className="text-xs text-[var(--c-muted)] mt-1.5">
+        <p className="mt-1.5 text-xs text-[var(--c-muted)]">
           {testimonial.location}
         </p>
       </figcaption>

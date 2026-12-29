@@ -3,14 +3,17 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  motion,
+  useScroll,
+  useMotionValueEvent,
+  useTransform,
+  useSpring,
+  useReducedMotion,
+} from "framer-motion";
 import { LuArrowRight } from "react-icons/lu";
-import { usePage } from "@/lib/engine/next";
 import StaggerTitle from "@/components/StaggerTitle";
 import { cn } from "@/app/utils/cn";
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface StoryChapter {
   id: string;
@@ -59,26 +62,40 @@ const CHAPTERS: StoryChapter[] = [
   },
 ];
 
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
 export default function ShowroomStory() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
+  const chapterRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const reducedMotion = Boolean(useReducedMotion());
 
-  usePage(() => {
-    const root = containerRef.current;
-    if (!root) return;
-
-    const nodes = root.querySelectorAll<HTMLElement>("[data-story-chapter]");
-    nodes.forEach((node, idx) => {
-      ScrollTrigger.create({
-        trigger: node,
-        start: "top 58%",
-        end: "bottom 42%",
-        onToggle: (self) => {
-          if (self.isActive) setActiveIndex(idx);
-        },
-      });
-    });
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end end"],
   });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    mass: 0.4,
+  });
+
+  const imageScale = useTransform(smoothProgress, [0, 1], [1.0, 1.08]);
+
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const clamped = Math.max(0, Math.min(0.9999, latest));
+    const nextIndex = Math.floor(clamped * CHAPTERS.length);
+    setActiveIndex((prev) => (prev === nextIndex ? prev : nextIndex));
+  });
+
+  const jumpToChapter = (idx: number) => {
+    setActiveIndex(idx);
+    chapterRefs.current[idx]?.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "center",
+    });
+  };
 
   return (
     <section
@@ -87,31 +104,47 @@ export default function ShowroomStory() {
       className="border-t border-[var(--c-line)] bg-[#efede6]"
     >
       <div className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] py-16 sm:py-24 lg:py-28">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-          {/* Desktop sticky photographic stage */}
-          <div className="hidden lg:block lg:col-span-6 sticky top-28">
-            <div className="relative aspect-[4/5] max-h-[680px] w-full overflow-hidden rounded-md bg-[#11161e]">
+        <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-16">
+          {/* Desktop sticky full-height photographic stage */}
+          <div className="sticky top-20 hidden lg:col-span-6 lg:block">
+            <div className="relative h-[calc(100svh-6rem)] min-h-[420px] w-full overflow-hidden rounded-md bg-[#11161e]">
               {CHAPTERS.map((chapter, idx) => {
                 const isActive = idx === activeIndex;
                 return (
-                  <div
+                  <motion.div
                     key={chapter.id}
                     aria-hidden={!isActive}
+                    initial={false}
+                    animate={{
+                      opacity: isActive ? 1 : 0,
+                      scale: isActive ? 1 : 1.06,
+                      clipPath: isActive
+                        ? "inset(0% 0% 0% 0%)"
+                        : "inset(6% 0% 6% 0%)",
+                    }}
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : { duration: 0.72, ease: EASE_OUT }
+                    }
                     className={cn(
-                      "absolute inset-0 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
-                      isActive
-                        ? "opacity-100 scale-100 z-10"
-                        : "opacity-0 scale-[1.04] z-0 pointer-events-none",
+                      "absolute inset-0 will-change-transform",
+                      isActive ? "z-10" : "pointer-events-none z-0",
                     )}
                   >
-                    <Image
-                      src={chapter.image}
-                      alt={chapter.alt}
-                      fill
-                      sizes="(max-width: 1440px) 48vw, 680px"
-                      className="object-cover object-center"
-                    />
-                  </div>
+                    <motion.div
+                      style={reducedMotion ? undefined : { scale: imageScale }}
+                      className="h-full w-full will-change-transform"
+                    >
+                      <Image
+                        src={chapter.image}
+                        alt={chapter.alt}
+                        fill
+                        sizes="(max-width: 1440px) 48vw, 680px"
+                        className="object-cover object-center"
+                      />
+                    </motion.div>
+                  </motion.div>
                 );
               })}
 
@@ -122,9 +155,9 @@ export default function ShowroomStory() {
                     key={chapter.id}
                     type="button"
                     aria-label={`Jump to ${chapter.linkLabel}`}
-                    onClick={() => setActiveIndex(idx)}
+                    onClick={() => jumpToChapter(idx)}
                     className={cn(
-                      "h-1 flex-1 rounded-full transition-all duration-500 cursor-pointer",
+                      "h-1 flex-1 cursor-pointer rounded-full transition-colors duration-300",
                       idx === activeIndex ? "bg-white" : "bg-white/35",
                     )}
                   />
@@ -134,20 +167,34 @@ export default function ShowroomStory() {
           </div>
 
           {/* Scrolling editorial chapters */}
-          <div className="lg:col-span-6 divide-y divide-[var(--c-line)]">
+          <div className="divide-y divide-[var(--c-line)] lg:col-span-6">
             {CHAPTERS.map((chapter, idx) => {
               const isActive = idx === activeIndex;
               return (
                 <article
                   key={chapter.id}
+                  ref={(el) => {
+                    chapterRefs.current[idx] = el;
+                  }}
                   data-story-chapter
+                  data-story-chapter-index={idx}
                   className={cn(
-                    "py-10 sm:py-14 lg:py-28 first:pt-0 lg:first:pt-12 last:pb-0 transition-opacity duration-500",
+                    "py-10 transition-opacity duration-500 first:pt-0 last:pb-0 sm:py-14 lg:flex lg:min-h-[70svh] lg:flex-col lg:justify-center lg:py-20",
                     isActive ? "lg:opacity-100" : "lg:opacity-45",
                   )}
                 >
-                  {/* Mobile inline image */}
-                  <div className="lg:hidden relative aspect-[4/3] w-full overflow-hidden rounded-md mb-6 bg-[#11161e]">
+                  {/* Mobile inline image with scroll reveal */}
+                  <motion.div
+                    initial={reducedMotion ? false : { opacity: 0, scale: 1.04 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true, amount: "some" }}
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : { duration: 0.72, ease: EASE_OUT }
+                    }
+                    className="relative mb-6 aspect-[4/3] w-full overflow-hidden rounded-md bg-[#11161e] lg:hidden"
+                  >
                     <Image
                       src={chapter.image}
                       alt={chapter.alt}
@@ -155,14 +202,14 @@ export default function ShowroomStory() {
                       sizes="100vw"
                       className="object-cover object-center"
                     />
-                  </div>
+                  </motion.div>
 
                   <StaggerTitle
                     text={chapter.title}
                     className="font-display text-[clamp(1.85rem,3.4vw,3.1rem)] leading-[1.05] tracking-[-0.028em] text-[#11161e]"
                   />
 
-                  <p className="mt-4 sm:mt-5 text-base sm:text-lg text-[var(--c-muted)] leading-[1.6] max-w-lg">
+                  <p className="mt-4 max-w-lg text-base leading-[1.6] text-[var(--c-muted)] sm:mt-5 sm:text-lg">
                     {chapter.summary}
                   </p>
 
@@ -173,7 +220,7 @@ export default function ShowroomStory() {
                   <div className="mt-6">
                     <Link
                       href={chapter.href}
-                      className="inline-link inline-flex items-center gap-2 text-sm font-semibold text-[#11161e] group"
+                      className="inline-link group inline-flex items-center gap-2 text-sm font-semibold text-[#11161e]"
                     >
                       <span>{chapter.linkLabel}</span>
                       <LuArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />

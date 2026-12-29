@@ -1,3 +1,6 @@
+import StaggerTitle from "@/components/StaggerTitle";
+import MotionReveal from "@/components/MotionReveal";
+
 const PROMISES = [
   {
     title: "Real video previews",
@@ -33,20 +36,18 @@ export default function FeaturesSection() {
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
         <div className="lg:col-span-4">
-          <h2
-            data-split="words"
+          <StaggerTitle
+            text="Built around seeing before buying."
             className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.03em] text-[#11161e] lg:sticky lg:top-28"
-          >
-            Built around seeing before buying.
-          </h2>
+          />
         </div>
 
         <ul className="lg:col-span-8 border-t border-[var(--c-line)] divide-y divide-[var(--c-line)]">
           {PROMISES.map((item, idx) => (
-            <li
+            <MotionReveal
+              as="li"
               key={item.title}
-              data-reveal="up"
-              data-delay={String(idx * 0.05)}
+              delay={idx * 0.05}
               className="group grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-6 py-6 sm:py-8 transition-colors duration-200 hover:bg-[#efede6]/70 sm:px-3 -mx-0 sm:-mx-3"
             >
               <h3 className="sm:col-span-4 font-display text-xl sm:text-2xl leading-tight tracking-[-0.02em] text-[#11161e] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">
@@ -58,7 +59,7 @@ export default function FeaturesSection() {
               <span className="sm:col-span-2 sm:text-right text-xs font-medium text-[#2563eb] self-center">
                 {item.detail}
               </span>
-            </li>
+            </MotionReveal>
           ))}
         </ul>
       </div>

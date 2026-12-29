@@ -3,53 +3,58 @@
 import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import {
+  motion,
+  useScroll,
+  useSpring,
+  useTransform,
+  useReducedMotion,
+} from "framer-motion";
 import { LuArrowRight } from "react-icons/lu";
-import { usePage } from "@/lib/engine/next";
-import { prefersReducedMotion } from "@/lib/engine";
-
-gsap.registerPlugin(ScrollTrigger);
+import StaggerTitle from "@/components/StaggerTitle";
 
 interface HeroProps {
   title?: string;
   description?: string;
 }
 
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
 export default function Hero({
   title = "Modern style, honestly shown.",
   description = "Dresses, jewellery, and smart home finds with real video previews.",
 }: HeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const mediaWrapRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = Boolean(useReducedMotion());
 
-  usePage(() => {
-    if (prefersReducedMotion() || !sectionRef.current || !mediaWrapRef.current) {
-      return;
-    }
-
-    gsap.to(mediaWrapRef.current, {
-      yPercent: 10,
-      ease: "none",
-      scrollTrigger: {
-        trigger: sectionRef.current,
-        start: "top top",
-        end: "bottom top",
-        scrub: true,
-      },
-    });
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end start"],
   });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    mass: 0.4,
+  });
+  const parallaxY = useTransform(smoothProgress, [0, 1], ["0%", "10%"]);
 
   return (
     <section
       ref={sectionRef}
       id="hero-section"
-      className="relative overflow-hidden bg-[#11161e] min-h-[100svh] flex items-center justify-center"
+      className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-[#11161e]"
     >
-      {/* Single high-res daylight hero image with scroll parallax */}
-      <div
-        ref={mediaWrapRef}
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+      {/* Single high-res daylight hero image with Motion scroll parallax */}
+      <motion.div
+        style={reducedMotion ? undefined : { y: parallaxY }}
+        animate={reducedMotion ? undefined : { scale: [1.01, 1.055, 1.01] }}
+        transition={
+          reducedMotion
+            ? undefined
+            : { duration: 22, repeat: Infinity, ease: "easeInOut" }
+        }
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden will-change-transform"
       >
         <Image
           src="/assets/images/bg-hero.jpg"
@@ -59,9 +64,9 @@ export default function Hero({
           fetchPriority="high"
           quality={80}
           sizes="100vw"
-          className="object-cover object-center hero-media-drift"
+          className="object-cover object-center"
         />
-      </div>
+      </motion.div>
 
       {/* Balanced contrast scrims */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-[#11161e]/60 to-transparent" />
@@ -69,37 +74,44 @@ export default function Hero({
 
       {/* Centered, compact hero lockup */}
       <div className="relative z-20 mx-auto w-full max-w-2xl px-[var(--gutter)] text-center">
-        <h1
-          data-split="words"
-          data-intro
+        <StaggerTitle
+          as="h1"
+          immediate
+          text={title}
           className="font-display text-[clamp(2.25rem,5vw,4.25rem)] font-normal leading-[1.02] tracking-[-0.03em] text-[#f6f5f1]"
-        >
-          {title}
-        </h1>
+        />
 
-        <p
-          data-reveal="up"
-          data-intro
-          data-delay="0.14"
-          className="mx-auto mt-3.5 sm:mt-4 max-w-md text-sm sm:text-base text-[#f6f5f1]/90 leading-relaxed font-light"
+        <motion.p
+          initial={reducedMotion ? false : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : { duration: 0.85, delay: 0.14, ease: EASE_OUT }
+          }
+          className="mx-auto mt-3.5 max-w-md text-sm font-light leading-relaxed text-[#f6f5f1]/90 sm:mt-4 sm:text-base"
         >
           {description}
-        </p>
+        </motion.p>
 
-        <div
-          data-reveal="up"
-          data-intro
-          data-delay="0.24"
-          className="mt-6 sm:mt-7 flex justify-center"
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={
+            reducedMotion
+              ? { duration: 0 }
+              : { duration: 0.85, delay: 0.24, ease: EASE_OUT }
+          }
+          className="mt-6 flex justify-center sm:mt-7"
         >
           <Link
             href="/products"
-            className="btn-flood inline-flex items-center gap-2.5 rounded-sm bg-[#f6f5f1] text-[#11161e] px-6 py-3 text-sm font-semibold tracking-[-0.01em] [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
+            className="btn-flood inline-flex items-center gap-2.5 rounded-sm bg-[#f6f5f1] px-6 py-3 text-sm font-semibold tracking-[-0.01em] text-[#11161e] [--flood-bg:#2563eb] [--flood-fg:#ffffff]"
           >
             <span>Shop collection</span>
             <LuArrowRight className="btn-arrow h-4 w-4" />
           </Link>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

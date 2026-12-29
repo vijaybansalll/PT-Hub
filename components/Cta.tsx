@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { LuArrowRight, LuPhone, LuMessageCircle } from "react-icons/lu";
+import StaggerTitle from "@/components/StaggerTitle";
 
 interface CtaProps {
   title?: string;
@@ -20,24 +21,22 @@ export default function Cta({
       className="relative w-full overflow-hidden bg-[#11161e] text-[#f6f5f1]"
     >
       <Image
-        src="/assets/images/bg-hero.jpg"
-        alt="PT Hub silk and marble counter"
+        src="/assets/images/bg-dresses.jpg"
+        alt="PT Hub sunlit showroom with pastel and ivory dresses"
         fill
-        quality={70}
+        quality={82}
         sizes="100vw"
-        className="object-cover object-center opacity-35"
+        className="object-cover object-center opacity-85"
       />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#11161e]/94 via-[#11161e]/86 to-[#11161e]/72" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#11161e]/88 via-[#11161e]/64 to-[#11161e]/42" />
 
       <div className="relative z-10 mx-auto w-full max-w-[1440px] px-[var(--gutter)] py-20 sm:py-28 lg:py-32">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
           <div className="lg:col-span-7">
-            <h2
-              data-split="words"
+            <StaggerTitle
+              text={title}
               className="font-display text-[clamp(2.15rem,4.6vw,4.1rem)] leading-[0.98] tracking-[-0.03em] text-[#f6f5f1]"
-            >
-              {title}
-            </h2>
+            />
             <p className="mt-5 max-w-xl text-base sm:text-lg text-[#f6f5f1]/80 leading-relaxed font-light">
               {description}
             </p>

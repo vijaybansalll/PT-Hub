@@ -56,11 +56,11 @@ export default function Faqs() {
       aria-label="Frequently asked questions"
       className="mx-auto w-full max-w-[1440px] px-[var(--gutter)] py-16 sm:py-24 lg:py-28"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
-        <div className="lg:col-span-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
           <StaggerTitle
             text="Common questions."
-            className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.03em] text-[#11161e] lg:sticky lg:top-28"
+            className="font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.02] tracking-[-0.03em] text-[#11161e]"
           />
           <p className="mt-4 text-sm sm:text-base text-[var(--c-muted)] max-w-xs leading-relaxed">
             Ordering, payments, dispatch updates, and how our video previews
